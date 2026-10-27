@@ -94,6 +94,18 @@ class OrderApplicationUrlHandler {
 				// custom_id === $order->get_id(). Verify that before handing $token to the payment
 				// handler, so a different buyer's PayPal order id can't be paired with the caller's
 				// own order and captured against it (issue #15 / WPScan 47254).
+				//
+				// Billing agreement approvals (BillingAgreementTokenFactory, "Use Place Order Button")
+				// also return here, and PayPal appends its own EC-... $token alongside our BA-... $ba_token.
+				// The EC token is not a PayPal order this plugin created, so it has no custom_id and can't
+				// pass the check below, and a gateway in billing agreement mode never reads it -
+				// LegacyPaymentHandler::process_payment() creates a new PayPal order from the WooCommerce
+				// order. Discard it rather than skip the check, otherwise appending a ba_token query arg
+				// would let an unverified PayPal order id through to the payment handler. Gateways that
+				// aren't in billing agreement mode still get the full check, ba_token or not.
+				if ( $ba_token && $payment_gateway->supports( 'billing_agreement' ) ) {
+					$token = null;
+				}
 				if ( $token ) {
 					$paypal_order = $payment_gateway->payment_handler->client->orderMode( $order )->orders->retrieve( $token );
 					if ( is_wp_error( $paypal_order ) ) {

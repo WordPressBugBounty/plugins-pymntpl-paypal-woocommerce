@@ -180,6 +180,7 @@ class PaymentController {
 			if ( ! $paypal_order_id ) {
 				throw new \Exception( __( 'A PayPal order ID is required to save this payment method.', 'pymntpl-paypal-woocommerce' ) );
 			}
+			$this->validate_vaulting_paypal_order_id( $paypal_order_id, $order, $payment_method );
 
 			$paypal_order = $this->client->orderMode( $order )->orders->authorize( $paypal_order_id );
 			if ( is_wp_error( $paypal_order ) ) {
@@ -450,7 +451,7 @@ class PaymentController {
 
 			return [ 'result' => 'success', 'redirect' => wc_get_page_permalink( 'myaccount' ) ];
 		} catch ( \Exception $e ) {
-			return new \WP_Error( sprintf( __( 'Error saving payment method for subscription. Reason: %s', 'pymntpl-paypal-woocommerce' ), $e->getMessage() ) );
+			return new \WP_Error( 'subscription_error', sprintf( __( 'Error saving payment method for subscription. Reason: %s', 'pymntpl-paypal-woocommerce' ), $e->getMessage() ) );
 		}
 	}
 
@@ -475,6 +476,7 @@ class PaymentController {
 			if ( ! $paypal_order_id ) {
 				throw new \Exception( __( 'A PayPal order ID is required to save this payment method.', 'pymntpl-paypal-woocommerce' ) );
 			}
+			$this->validate_vaulting_paypal_order_id( $paypal_order_id, $order, $payment_method );
 
 			$paypal_order = $this->client->orderMode( $order )->orders->authorize( $paypal_order_id );
 			if ( is_wp_error( $paypal_order ) ) {
@@ -512,8 +514,38 @@ class PaymentController {
 
 			return [ 'result' => 'success', 'redirect' => wc_get_page_permalink( 'myaccount' ) ];
 		} catch ( \Exception $e ) {
-			return new \WP_Error( sprintf( __( 'Error saving payment method for subscription. Reason: %s', 'pymntpl-paypal-woocommerce' ), $e->getMessage() ) );
+			return new \WP_Error( 'subscription_error', sprintf( __( 'Error saving payment method for subscription. Reason: %s', 'pymntpl-paypal-woocommerce' ), $e->getMessage() ) );
 		}
+	}
+
+	/**
+	 * process_vault_via_order() and process_change_payment_method_via_order() authorize a
+	 * client-submitted PayPal order ID and vault its payment method to the WC order/subscription.
+	 * Only accept an ID this plugin created for the current session or for this order, so another
+	 * buyer's approved order can't be authorized and its payment method vaulted to the caller's
+	 * subscription:
+	 * - checkout: CartOrder caches the ID in the session under {gateway}_PAYPAL_ORDER_ID
+	 * - order-pay / change payment method: OrderPay saves the ID to the order's Constants::ORDER_ID meta
+	 *
+	 * @param string          $paypal_order_id
+	 * @param \WC_Order       $order
+	 * @param AbstractGateway $payment_method
+	 *
+	 * @throws \Exception
+	 */
+	private function validate_vaulting_paypal_order_id( $paypal_order_id, \WC_Order $order, AbstractGateway $payment_method ) {
+		$known_ids = [
+			$payment_method->payment_handler->get_cache()->get( sprintf( '%s_%s', $payment_method->id, Constants::PAYPAL_ORDER_ID ) ),
+			$order->get_meta( Constants::ORDER_ID )
+		];
+		foreach ( $known_ids as $known_id ) {
+			if ( $known_id && hash_equals( (string) $known_id, (string) $paypal_order_id ) ) {
+				return;
+			}
+		}
+		$this->log->info( sprintf( 'PayPal order %s does not match the session or order %s. Vaulting rejected via %s.', $paypal_order_id, $order->get_id(), __METHOD__ ), 'payment' );
+
+		throw new \Exception( __( 'The PayPal order could not be matched to your order. Please try again.', 'pymntpl-paypal-woocommerce' ) );
 	}
 
 	public function process_change_payment_method_with_billing_agreement( \WC_Order $order, AbstractGateway $payment_method ) {
@@ -557,7 +589,7 @@ class PaymentController {
 				];
 			}
 		} catch ( \Exception $e ) {
-			return new \WP_Error( sprintf( __( 'Error saving payment method for subscription. Reason: %s', 'pymntpl-paypal-woocommerce' ), $e->getMessage() ) );
+			return new \WP_Error( 'subscription_error', sprintf( __( 'Error saving payment method for subscription. Reason: %s', 'pymntpl-paypal-woocommerce' ), $e->getMessage() ) );
 		}
 
 		return [ 'result' => 'success', 'redirect' => wc_get_page_permalink( 'myaccount' ) ];

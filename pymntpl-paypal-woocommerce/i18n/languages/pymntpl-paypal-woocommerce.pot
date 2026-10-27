@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Payment Plugins for PayPal WooCommerce plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Payment Plugins for PayPal WooCommerce 2.0.28\n"
+"Project-Id-Version: Payment Plugins for PayPal WooCommerce 2.0.29\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/pymntpl-paypal-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-16T03:39:26+00:00\n"
+"POT-Creation-Date: 2026-10-27T18:13:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pymntpl-paypal-woocommerce\n"
@@ -551,8 +551,8 @@ msgstr ""
 
 #: packages/woocommerce-preorders/src/PaymentController.php:83
 #: packages/woocommerce-subscriptions/src/PaymentController.php:104
-#: packages/woocommerce-subscriptions/src/PaymentController.php:427
-#: packages/woocommerce-subscriptions/src/PaymentController.php:438
+#: packages/woocommerce-subscriptions/src/PaymentController.php:428
+#: packages/woocommerce-subscriptions/src/PaymentController.php:439
 #: src/Payments/Gateways/AbstractGateway.php:290
 #: src/Payments/Gateways/AbstractGateway.php:305
 #: src/Traits/VaultTokenTrait.php:47
@@ -582,38 +582,43 @@ msgid "The selected payment method could not be used. Please try another payment
 msgstr ""
 
 #: packages/woocommerce-subscriptions/src/PaymentController.php:181
-#: packages/woocommerce-subscriptions/src/PaymentController.php:476
+#: packages/woocommerce-subscriptions/src/PaymentController.php:477
 msgid "A PayPal order ID is required to save this payment method."
 msgstr ""
 
-#: packages/woocommerce-subscriptions/src/PaymentController.php:191
-#: packages/woocommerce-subscriptions/src/PaymentController.php:486
+#: packages/woocommerce-subscriptions/src/PaymentController.php:192
+#: packages/woocommerce-subscriptions/src/PaymentController.php:488
 msgid "The payment method could not be verified."
 msgstr ""
 
-#: packages/woocommerce-subscriptions/src/PaymentController.php:226
-#: packages/woocommerce-subscriptions/src/PaymentController.php:503
+#: packages/woocommerce-subscriptions/src/PaymentController.php:227
+#: packages/woocommerce-subscriptions/src/PaymentController.php:505
 #, php-format
 msgid "Failed to void the PayPal authorization (ID: %1$s) created to save the payment method. Reason: %2$s. This authorization may still be held on the customer's account and should be voided manually in PayPal if it does not expire on its own."
 msgstr ""
 
-#: packages/woocommerce-subscriptions/src/PaymentController.php:400
+#: packages/woocommerce-subscriptions/src/PaymentController.php:401
 #: src/Integrations/WooCommerceSubscriptions.php:260
 #, php-format
 msgid "Recurring payment failed. Reason: %s"
 msgstr ""
 
-#: packages/woocommerce-subscriptions/src/PaymentController.php:423
+#: packages/woocommerce-subscriptions/src/PaymentController.php:424
 #: src/Payments/Gateways/AbstractGateway.php:286
 msgid "A payment token ID is required when adding a payment method."
 msgstr ""
 
-#: packages/woocommerce-subscriptions/src/PaymentController.php:453
-#: packages/woocommerce-subscriptions/src/PaymentController.php:515
-#: packages/woocommerce-subscriptions/src/PaymentController.php:560
+#: packages/woocommerce-subscriptions/src/PaymentController.php:454
+#: packages/woocommerce-subscriptions/src/PaymentController.php:517
+#: packages/woocommerce-subscriptions/src/PaymentController.php:592
 #: src/Integrations/WooCommerceSubscriptions.php:169
 #, php-format
 msgid "Error saving payment method for subscription. Reason: %s"
+msgstr ""
+
+#: packages/woocommerce-subscriptions/src/PaymentController.php:548
+#: src/OrderApplicationUrlHandler.php:124
+msgid "The PayPal order could not be matched to your order. Please try again."
 msgstr ""
 
 #: packages/woocommerce-subscriptions/src/SubscriptionController.php:227
@@ -1591,17 +1596,13 @@ msgid "Invalid payment method."
 msgstr ""
 
 #: src/OrderApplicationUrlHandler.php:49
-#: src/OrderApplicationUrlHandler.php:129
+#: src/OrderApplicationUrlHandler.php:141
 #, php-format
 msgid "Error saving payment method. Reason: %s"
 msgstr ""
 
-#: src/OrderApplicationUrlHandler.php:100
-msgid "The PayPal order could not be verified. Please try again."
-msgstr ""
-
 #: src/OrderApplicationUrlHandler.php:112
-msgid "The PayPal order could not be matched to your order. Please try again."
+msgid "The PayPal order could not be verified. Please try again."
 msgstr ""
 
 #: src/PaymentMethodController.php:64

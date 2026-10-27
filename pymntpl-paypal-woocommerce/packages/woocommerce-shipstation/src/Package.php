@@ -11,7 +11,8 @@ class Package extends AbstractPackage {
 	public $id = 'ppcp_woocommerce_shipstation';
 
 	public function is_active() {
-		return \function_exists( 'woocommerce_shipstation_init' );
+		return \function_exists( 'woocommerce_shipstation_init' )
+		       || \function_exists( 'woocommerce_shipstation_instance' );
 	}
 
 	public function initialize() {
