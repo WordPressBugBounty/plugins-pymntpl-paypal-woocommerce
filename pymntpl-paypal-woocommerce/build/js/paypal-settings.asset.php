@@ -1,1 +1,1 @@
-<?php return array('dependencies' => array('jquery', 'wc-ppcp-smartbuttons'), 'version' => '28635fad0f4d8747b442');
+<?php return array('dependencies' => array('jquery', 'wc-ppcp-smartbuttons'), 'version' => 'b30d863097ee622a1fd3');

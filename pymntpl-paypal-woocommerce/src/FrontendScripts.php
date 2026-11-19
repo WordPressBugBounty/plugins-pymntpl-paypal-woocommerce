@@ -31,6 +31,7 @@ class FrontendScripts {
 		$this->assets->register_script( 'wc-ppcp-recaptcha', 'build/js/recaptcha.js' );
 
 		wp_register_script( 'wc-ppcp-googlepay-external', 'https://pay.google.com/gp/p/js/pay.js' );
+		wp_register_script( 'wc-ppcp-applepay-sdk', 'https://applepay.cdn-apple.com/jsapi/1.latest/apple-pay-sdk.js' );
 
 		$this->assets->register_style( 'wc-ppcp-style', 'build/css/styles.css' );
 	}

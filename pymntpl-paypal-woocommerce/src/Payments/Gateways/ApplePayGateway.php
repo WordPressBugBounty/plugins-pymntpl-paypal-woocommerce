@@ -168,6 +168,14 @@ class ApplePayGateway extends AbstractGateway {
 				'desc_tip'          => true,
 				'description'       => __( 'These are the sections that the Apple Pay payment button will appear. If Apple Pay is enabled, the button will show on the checkout page by default.', 'pymntpl-paypal-woocommerce' )
 			],
+			'all_browsers'       => [
+				'title'       => __( 'Enable On All Browsers', 'pymntpl-paypal-woocommerce' ),
+				'type'        => 'checkbox',
+				'default'     => 'yes',
+				'value'       => 'yes',
+				'desc_tip'    => true,
+				'description' => __( 'If enabled, Apple Pay will be available on all supported browsers, not just Safari.', 'pymntpl-paypal-woocommerce' )
+			],
 			'payment_format'     => [
 				'title'       => __( 'Payment Method Format', 'pymntpl-paypal-woocommerce' ),
 				'type'        => 'select',
@@ -286,10 +294,20 @@ class ApplePayGateway extends AbstractGateway {
 		return [ 'wc-ppcp-applepay-settings' ];
 	}
 
+	/**
+	 * Returns Apple's Apple Pay JS SDK as a script dependency when "Enable On All Browsers" is enabled.
+	 *
+	 * @return array
+	 */
+	private function get_applepay_script_dependencies() {
+		return \wc_string_to_bool( $this->get_option( 'all_browsers', 'yes' ) ) ? [ 'wc-ppcp-applepay-sdk' ] : [];
+	}
+
 	public function get_checkout_script_handles() {
 		$this->assets->register_script(
 			'wc-ppcp-applepay-checkout',
-			'build/js/applepay-checkout.js'
+			'build/js/applepay-checkout.js',
+			$this->get_applepay_script_dependencies()
 		);
 		$this->tokenization_script();
 
@@ -300,6 +318,7 @@ class ApplePayGateway extends AbstractGateway {
 		$this->assets->register_script(
 			'wc-ppcp-applepay-express',
 			'build/js/applepay-express.js',
+			$this->get_applepay_script_dependencies()
 		);
 
 		return [ 'wc-ppcp-applepay-express' ];
@@ -309,6 +328,7 @@ class ApplePayGateway extends AbstractGateway {
 		$this->assets->register_script(
 			'wc-ppcp-applepay-cart',
 			'build/js/applepay-cart.js',
+			$this->get_applepay_script_dependencies()
 		);
 
 		return [ 'wc-ppcp-applepay-cart' ];
@@ -318,6 +338,7 @@ class ApplePayGateway extends AbstractGateway {
 		$this->assets->register_script(
 			'wc-ppcp-applepay-product',
 			'build/js/applepay-product.js',
+			$this->get_applepay_script_dependencies()
 		);
 
 		return [ 'wc-ppcp-applepay-product' ];
@@ -326,7 +347,8 @@ class ApplePayGateway extends AbstractGateway {
 	public function get_minicart_script_handles() {
 		$this->assets->register_script(
 			'wc-ppcp-applepay-minicart',
-			'build/js/applepay-minicart.js'
+			'build/js/applepay-minicart.js',
+			$this->get_applepay_script_dependencies()
 		);
 
 		return [ 'wc-ppcp-applepay-minicart' ];

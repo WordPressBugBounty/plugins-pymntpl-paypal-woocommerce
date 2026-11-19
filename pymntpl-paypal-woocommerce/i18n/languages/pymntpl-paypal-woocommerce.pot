@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Payment Plugins for PayPal WooCommerce plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Payment Plugins for PayPal WooCommerce 2.0.29\n"
+"Project-Id-Version: Payment Plugins for PayPal WooCommerce 2.0.30\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/pymntpl-paypal-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-10-27T18:13:25+00:00\n"
+"POT-Creation-Date: 2026-11-19T05:04:41+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pymntpl-paypal-woocommerce\n"
@@ -177,7 +177,7 @@ msgid "Button Shape"
 msgstr ""
 
 #: packages/elementor/src/Widget/AbstractButtonWidget.php:122
-#: src/Payments/Gateways/ApplePayGateway.php:245
+#: src/Payments/Gateways/ApplePayGateway.php:253
 #: src/Payments/Gateways/GooglePayGateway.php:327
 #: src/Payments/Gateways/PayPalGateway.php:283
 msgid "Button Height"
@@ -206,7 +206,7 @@ msgstr ""
 #: packages/elementor/src/Widget/AbstractButtonWidget.php:190
 #: packages/elementor/src/Widget/AbstractButtonWidget.php:230
 #: packages/elementor/src/Widget/AbstractButtonWidget.php:236
-#: src/Payments/Gateways/ApplePayGateway.php:218
+#: src/Payments/Gateways/ApplePayGateway.php:226
 #: src/Payments/Gateways/GooglePayGateway.php:253
 #: src/Payments/Gateways/PayPalGateway.php:248
 msgid "Button Color"
@@ -303,7 +303,7 @@ msgstr ""
 #: src/Admin/Settings/PayLaterMessageSettings.php:537
 #: src/Admin/Settings/PayLaterMessageSettings.php:604
 #: src/Admin/Settings/PayLaterMessageSettings.php:666
-#: src/Payments/Gateways/ApplePayGateway.php:222
+#: src/Payments/Gateways/ApplePayGateway.php:230
 #: src/Payments/Gateways/GooglePayGateway.php:258
 #: src/Payments/Gateways/PayPalGateway.php:255
 #: src/Payments/Gateways/PayPalGateway.php:355
@@ -323,8 +323,8 @@ msgstr ""
 #: src/Admin/Settings/PayLaterMessageSettings.php:538
 #: src/Admin/Settings/PayLaterMessageSettings.php:605
 #: src/Admin/Settings/PayLaterMessageSettings.php:667
-#: src/Payments/Gateways/ApplePayGateway.php:223
-#: src/Payments/Gateways/ApplePayGateway.php:224
+#: src/Payments/Gateways/ApplePayGateway.php:231
+#: src/Payments/Gateways/ApplePayGateway.php:232
 #: src/Payments/Gateways/GooglePayGateway.php:259
 #: src/Payments/Gateways/PayPalGateway.php:256
 #: src/Payments/Gateways/PayPalGateway.php:356
@@ -517,9 +517,10 @@ msgstr ""
 #: packages/funnelkit/src/Upsell/FunnelKitIntegration.php:163
 #: src/Legacy/LegacyPaymentHandler.php:141
 #: src/Legacy/LegacyPaymentHandler.php:148
-#: src/PaymentHandler.php:132
-#: src/PaymentHandler.php:139
-#: src/PaymentHandler.php:160
+#: src/PaymentHandler.php:144
+#: src/PaymentHandler.php:151
+#: src/PaymentHandler.php:188
+#: src/PaymentHandler.php:195
 #, php-format
 msgid "Error processing payment. Reason: %s"
 msgstr ""
@@ -711,7 +712,7 @@ msgstr ""
 #: src/Admin/MetaBoxes/Order.php:169
 #: src/Admin/MetaBoxes/Order.php:171
 #: src/Admin/MetaBoxes/Order.php:176
-#: src/Payments/Gateways/ApplePayGateway.php:370
+#: src/Payments/Gateways/ApplePayGateway.php:392
 msgid "Processing..."
 msgstr ""
 
@@ -1444,7 +1445,7 @@ msgid "Reconciliation"
 msgstr ""
 
 #: src/Legacy/LegacyPaymentHandler.php:189
-#: src/PaymentHandler.php:184
+#: src/PaymentHandler.php:219
 #, php-format
 msgid "PayPal capture status is pending. Reason: %1$s. Payment will complete when capture.completed webhook is received."
 msgstr ""
@@ -1470,47 +1471,47 @@ msgid "Authorization ID: %s"
 msgstr ""
 
 #: src/Legacy/LegacyPaymentHandler.php:297
-#: src/PaymentHandler.php:312
+#: src/PaymentHandler.php:347
 msgid "To process a refund, there must be a transaction id associated with the order."
 msgstr ""
 
 #: src/Legacy/LegacyPaymentHandler.php:300
-#: src/PaymentHandler.php:315
+#: src/PaymentHandler.php:350
 msgid "This payment has a status of Authorize. Only captured payments can be refunded."
 msgstr ""
 
 #: src/Legacy/LegacyPaymentHandler.php:334
-#: src/PaymentHandler.php:341
+#: src/PaymentHandler.php:376
 #, php-format
 msgid "Error capturing payment. Reason: %s"
 msgstr ""
 
 #: src/Legacy/LegacyPaymentHandler.php:338
-#: src/PaymentHandler.php:345
+#: src/PaymentHandler.php:380
 #, php-format
 msgid "Payment captured in PayPal. Capture ID: %s Amount: %s"
 msgstr ""
 
 #: src/Legacy/LegacyPaymentHandler.php:370
-#: src/PaymentHandler.php:377
+#: src/PaymentHandler.php:412
 msgid "A valid authorization ID is required to perform a void."
 msgstr ""
 
 #: src/Legacy/LegacyPaymentHandler.php:384
 #: src/Legacy/LegacyPaymentHandler.php:414
-#: src/PaymentHandler.php:391
-#: src/PaymentHandler.php:421
+#: src/PaymentHandler.php:429
+#: src/PaymentHandler.php:459
 #, php-format
 msgid "PayPal authorization cancelled. Authorization ID: %s"
 msgstr ""
 
 #: src/Legacy/LegacyPaymentHandler.php:408
-#: src/PaymentHandler.php:415
+#: src/PaymentHandler.php:453
 msgid "Order cancellation"
 msgstr ""
 
 #: src/Legacy/LegacyPaymentHandler.php:516
-#: src/PaymentHandler.php:530
+#: src/PaymentHandler.php:569
 #, php-format
 msgid "PayPal order %1$s does not match store order ID %2$s."
 msgstr ""
@@ -1578,7 +1579,7 @@ msgid "3DS authentication status unknown. Please try again."
 msgstr ""
 
 #: src/Messages.php:37
-#: src/Payments/Gateways/ApplePayGateway.php:357
+#: src/Payments/Gateways/ApplePayGateway.php:379
 #: src/Payments/Gateways/GooglePayGateway.php:423
 msgid "Total"
 msgstr ""
@@ -1603,6 +1604,10 @@ msgstr ""
 
 #: src/OrderApplicationUrlHandler.php:112
 msgid "The PayPal order could not be verified. Please try again."
+msgstr ""
+
+#: src/PaymentHandler.php:185
+msgid "There was an error processing your payment. Please try again."
 msgstr ""
 
 #: src/PaymentMethodController.php:64
@@ -1802,117 +1807,125 @@ msgid "These are the sections that the Apple Pay payment button will appear. If 
 msgstr ""
 
 #: src/Payments/Gateways/ApplePayGateway.php:172
+msgid "Enable On All Browsers"
+msgstr ""
+
+#: src/Payments/Gateways/ApplePayGateway.php:177
+msgid "If enabled, Apple Pay will be available on all supported browsers, not just Safari."
+msgstr ""
+
+#: src/Payments/Gateways/ApplePayGateway.php:180
 #: src/Payments/Gateways/CreditCardGateway.php:118
 #: src/Payments/Gateways/GooglePayGateway.php:195
 #: src/Payments/Gateways/PayPalGateway.php:155
 msgid "Payment Method Format"
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:177
+#: src/Payments/Gateways/ApplePayGateway.php:185
 #: src/Payments/Gateways/CreditCardGateway.php:123
 #: src/Payments/Gateways/GooglePayGateway.php:200
 #: src/Payments/Gateways/PayPalGateway.php:160
 msgid "This option controls how the PayPal payment method appears on the frontend."
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:180
+#: src/Payments/Gateways/ApplePayGateway.php:188
 #: src/Payments/Gateways/GooglePayGateway.php:203
 #: src/Payments/Gateways/PayPalGateway.php:163
 msgid "Checkout page Button Placement"
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:183
+#: src/Payments/Gateways/ApplePayGateway.php:191
 #: src/Payments/Gateways/GooglePayGateway.php:206
 #: src/Payments/Gateways/PayPalGateway.php:166
 msgid "Place Order Button"
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:184
+#: src/Payments/Gateways/ApplePayGateway.php:192
 #: src/Payments/Gateways/GooglePayGateway.php:207
 #: src/Payments/Gateways/PayPalGateway.php:167
 msgid "In payment gateway section"
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:188
+#: src/Payments/Gateways/ApplePayGateway.php:196
 msgid "You can choose to render the Apple Pay button in either the payment method section of the checkout page or where the Place Order button is rendered."
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:192
+#: src/Payments/Gateways/ApplePayGateway.php:200
 #: src/Payments/Gateways/CreditCardGateway.php:174
 #: src/Payments/Gateways/GooglePayGateway.php:227
 msgid "3D Secure Options"
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:195
+#: src/Payments/Gateways/ApplePayGateway.php:203
 #: src/Payments/Gateways/CreditCardGateway.php:177
 #: src/Payments/Gateways/GooglePayGateway.php:230
 msgid "Enable 3DS"
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:200
+#: src/Payments/Gateways/ApplePayGateway.php:208
 #: src/Payments/Gateways/CreditCardGateway.php:182
 #: src/Payments/Gateways/GooglePayGateway.php:235
 msgid "When enabled, 3DS will be triggered when required."
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:203
+#: src/Payments/Gateways/ApplePayGateway.php:211
 #: src/Payments/Gateways/CreditCardGateway.php:185
 #: src/Payments/Gateways/GooglePayGateway.php:238
 msgid "Force 3DS"
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:208
+#: src/Payments/Gateways/ApplePayGateway.php:216
 #: src/Payments/Gateways/CreditCardGateway.php:190
 #: src/Payments/Gateways/GooglePayGateway.php:243
 msgid "When enabled, 3DS forced for all transactions when supported."
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:215
+#: src/Payments/Gateways/ApplePayGateway.php:223
 #: src/Payments/Gateways/GooglePayGateway.php:250
 msgid "Button Options"
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:228
+#: src/Payments/Gateways/ApplePayGateway.php:236
 msgid "The style of the Apple Pay button."
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:231
+#: src/Payments/Gateways/ApplePayGateway.php:239
 #: src/Payments/Gateways/GooglePayGateway.php:266
 msgid "Button Type"
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:235
+#: src/Payments/Gateways/ApplePayGateway.php:243
 msgid "Standard Button"
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:236
+#: src/Payments/Gateways/ApplePayGateway.php:244
 msgid "Buy with Apple Pay"
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:237
+#: src/Payments/Gateways/ApplePayGateway.php:245
 msgid "Checkout with Apple Pay"
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:241
+#: src/Payments/Gateways/ApplePayGateway.php:249
 #: src/Payments/Gateways/GooglePayGateway.php:281
 msgid "The type/text of the Google Pay button."
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:254
+#: src/Payments/Gateways/ApplePayGateway.php:262
 #: src/Payments/Gateways/GooglePayGateway.php:308
 msgid "Button Radius"
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:262
+#: src/Payments/Gateways/ApplePayGateway.php:270
 #: src/Payments/Gateways/GooglePayGateway.php:316
 msgid "The border radius of the button in pixels. Must be a non-negative integer."
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:369
+#: src/Payments/Gateways/ApplePayGateway.php:391
 msgid "There was an error adding your domain association file. Reason:"
 msgstr ""
 
-#: src/Payments/Gateways/ApplePayGateway.php:411
+#: src/Payments/Gateways/ApplePayGateway.php:433
 msgid "Apple Pay Enabled"
 msgstr ""
 

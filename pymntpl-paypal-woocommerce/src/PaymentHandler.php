@@ -22,6 +22,16 @@ use PaymentPlugins\WooCommerce\PPCP\Utilities\PayPalFee;
 
 class PaymentHandler extends LegacyPaymentHandler {
 
+	/**
+	 * Maximum number of RetryException retries for a single process_payment() call.
+	 */
+	const MAX_PAYMENT_RETRIES = 2;
+
+	/**
+	 * @var int Current RetryException depth of process_payment().
+	 */
+	private $payment_retry_count = 0;
+
 	public function __construct( WPPayPalClient $client, CoreFactories $factories, CacheInterface $cache ) {
 		$this->client    = $client;
 		$this->factories = $factories;
@@ -47,6 +57,7 @@ class PaymentHandler extends LegacyPaymentHandler {
 		// phpcs:disable WordPress.Security.NonceVerification.Missing
 		$this->payment_method->set_save_payment_method( ! empty( $_POST["{$this->payment_method->id}_save_payment"] ) );
 		$order_id_from_cache = false;
+		$created_in_request  = false;
 		try {
 			$paypal_order_id = $this->get_paypal_order_id_from_request();
 			if ( ! $paypal_order_id || $this->use_billing_agreement ) {
@@ -66,7 +77,8 @@ class PaymentHandler extends LegacyPaymentHandler {
 						'payment'
 					);
 
-					$paypal_order = $this->client->orderMode( $order )->orders->create( $args );
+					$paypal_order       = $this->client->orderMode( $order )->orders->create( $args );
+					$created_in_request = true;
 				}
 			}
 			if ( ! $paypal_order ) {
@@ -84,7 +96,7 @@ class PaymentHandler extends LegacyPaymentHandler {
 				throw new \Exception( $paypal_order->get_error_message() );
 			}
 
-			$this->validate_paypal_order( $paypal_order, $order, $order_id_from_cache );
+			$this->validate_paypal_order( $paypal_order, $order, $order_id_from_cache, $created_in_request );
 
 			$paypal_order_id = $paypal_order->getId();
 
@@ -153,7 +165,30 @@ class PaymentHandler extends LegacyPaymentHandler {
 
 			return $result;
 		} catch ( RetryException $e ) {
-			return $this->process_payment( $order );
+			if ( $this->payment_retry_count < self::MAX_PAYMENT_RETRIES ) {
+				$this->payment_retry_count ++;
+				try {
+					return $this->process_payment( $order );
+				} finally {
+					$this->payment_retry_count --;
+				}
+			}
+			$this->payment_method->logger->error(
+				sprintf(
+					'Payment retry limit of %1$s reached for order %2$s via %3$s. Last retry reason: %4$s',
+					self::MAX_PAYMENT_RETRIES,
+					$order->get_id(),
+					__METHOD__,
+					$e->getMessage()
+				)
+			);
+			$message = __( 'There was an error processing your payment. Please try again.', 'pymntpl-paypal-woocommerce' );
+			$order->update_status(
+				'failed',
+				sprintf( __( 'Error processing payment. Reason: %s', 'pymntpl-paypal-woocommerce' ), $message )
+			);
+
+			return new PaymentResult( false, $order, $this->payment_method, $message );
 		} catch ( \Exception $e ) {
 			$order->update_status(
 				'failed',
@@ -379,6 +414,9 @@ class PaymentHandler extends LegacyPaymentHandler {
 			// fetch the authorization object and verify that it can be voided.
 			$authorization = $this->client->orderMode( $order )->authorizations->retrieve( $authorization_id );
 			if ( is_wp_error( $authorization ) ) {
+				/**
+				 * @var \WP_Error $authorization
+				 */
 				throw new \Exception( $authorization->get_error_message() );
 			}
 			if ( $authorization->isCreated() ) {
@@ -415,7 +453,7 @@ class PaymentHandler extends LegacyPaymentHandler {
 			'reason'         => __( 'Order cancellation', 'pymntpl-paypal-woocommerce' ),
 			'refund_payment' => false
 		];
-		if ( ! $txn_id ) {
+		if ( ! $txn_id || $txn_id === $order->get_meta( Constants::AUTHORIZATION_ID ) ) {
 			$result = $this->process_void( $order );
 			if ( ! is_wp_error( $result ) && $result !== false ) {
 				$order->add_order_note( sprintf( __( 'PayPal authorization cancelled. Authorization ID: %s', 'pymntpl-paypal-woocommerce' ), $order->get_meta( Constants::AUTHORIZATION_ID ) ) );
@@ -467,12 +505,13 @@ class PaymentHandler extends LegacyPaymentHandler {
 	 *                                             is our own bookkeeping going stale, not a
 	 *                                             customer/attacker-facing failure - see
 	 *                                             the RetryException branch below.
+	 * @param bool            $created_in_request Whether $paypal_order was created by process_payment() in this request.
 	 *
 	 * @return void
 	 * @throws \Exception
 	 * @throws RetryException
 	 */
-	private function validate_paypal_order( $paypal_order, $order, $order_id_from_cache = false ) {
+	private function validate_paypal_order( $paypal_order, $order, $order_id_from_cache = false, $created_in_request = false ) {
 		if ( ! $paypal_order instanceof Order ) {
 			return;
 		}
@@ -537,7 +576,8 @@ class PaymentHandler extends LegacyPaymentHandler {
 		// No custom_id: order created from the cart (PurchaseUnitFactory::from_cart(), no WC order
 		// yet). A request-supplied id must then match the one CartOrder/CartItem cached in this
 		// session, so another buyer's order id can't be replayed against this order (#15).
-		if ( ! $has_custom_id && ! $order_id_from_cache ) {
+		// Orders created in this request are skipped since their ID didn't come from the client.
+		if ( ! $has_custom_id && ! $order_id_from_cache && ! $created_in_request ) {
 			$cache_key       = sprintf( '%s_%s', $this->payment_method->id, Constants::PAYPAL_ORDER_ID );
 			$cached_order_id = $this->cache->get( $cache_key );
 			if ( ! $cached_order_id || (string) $cached_order_id !== (string) $paypal_order->getId() ) {

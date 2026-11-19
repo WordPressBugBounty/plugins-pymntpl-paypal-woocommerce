@@ -408,7 +408,7 @@ class LegacyPaymentHandler {
 			'reason'         => __( 'Order cancellation', 'pymntpl-paypal-woocommerce' ),
 			'refund_payment' => false
 		];
-		if ( ! $txn_id ) {
+		if ( ! $txn_id || $txn_id === $order->get_meta( Constants::AUTHORIZATION_ID ) ) {
 			$result = $this->process_void( $order );
 			if ( ! is_wp_error( $result ) && $result !== false ) {
 				$order->add_order_note( sprintf( __( 'PayPal authorization cancelled. Authorization ID: %s', 'pymntpl-paypal-woocommerce' ), $order->get_meta( Constants::AUTHORIZATION_ID ) ) );

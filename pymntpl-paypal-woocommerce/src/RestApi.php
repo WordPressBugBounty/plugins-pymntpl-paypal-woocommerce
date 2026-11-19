@@ -15,9 +15,7 @@ class RestApi {
 	}
 
 	public static function get_admin_endpoint( $path ) {
-		$url = admin_url( 'admin-ajax.php' );
-
-		return add_query_arg( array( 'action' => 'wc_ppcp_admin_request', 'path' => '/' . trim( $path, '/' ) ), $url );
+		return rest_url( trim( $path, '/' ) );
 	}
 
 	public function process_admin_request() {

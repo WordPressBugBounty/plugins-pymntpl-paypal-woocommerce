@@ -43,10 +43,7 @@ class SettingsApi {
 		foreach ( $this->settings_registry->get_registered_integrations() as $settings ) {
 			$this->asset_data->add( $settings->id, $settings->get_settings_script_data() );
 		}
-		$this->asset_data->add( 'adminAjaxUrl', add_query_arg( array(
-			'action' => 'wc_ppcp_admin_request',
-			'path'   => '/$path'
-		), admin_url( 'admin-ajax.php' ) ) );
+		$this->asset_data->add( 'restUrl', rest_url() );
 		do_action( 'wc_ppcp_admin_add_script_data', $this->asset_data );
 	}
 

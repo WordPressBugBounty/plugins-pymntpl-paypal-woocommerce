@@ -9,9 +9,18 @@ class ApplePayGateway extends AbstractGateway {
 	protected $name = 'ppcp_applepay';
 
 	public function get_payment_method_script_handles() {
-		$this->assets_api->register_script( 'wc-ppcp-blocks-applepay', 'build/applepay.js' );
+		$this->assets_api->register_script( 'wc-ppcp-blocks-applepay', 'build/applepay.js', $this->get_applepay_script_dependencies() );
 
 		return [ 'wc-ppcp-blocks-applepay' ];
+	}
+
+	/**
+	 * Returns Apple's Apple Pay JS SDK as a script dependency when "Enable On All Browsers" is enabled.
+	 *
+	 * @return array
+	 */
+	private function get_applepay_script_dependencies() {
+		return \wc_string_to_bool( $this->get_setting( 'all_browsers', 'yes' ) ) ? [ 'wc-ppcp-applepay-sdk' ] : [];
 	}
 
 	public function get_payment_method_data() {

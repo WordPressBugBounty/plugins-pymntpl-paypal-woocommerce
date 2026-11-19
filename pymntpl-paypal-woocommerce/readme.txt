@@ -4,7 +4,7 @@ Tags: paypal, paylater, venmo, credit cards
 Requires at least: 4.7
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 2.0.29
+Stable tag: 2.0.30
 Copyright: Payment Plugins
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
@@ -51,6 +51,8 @@ Our documentation has a step-by-step guide on how to connect the plugin to your 
 Payment Plugins is the team behind several of the highest reviewed and installed Payment integrations for WooCommerce.
 
 == Changelog ==
+= 2.0.30 - 11/19/26 =
+* [2.0.30 Change Log](https://paymentplugins.com/documentation/paypal/releases/2.0.30/)
 = 2.0.29 - 10/27/26 =
 * [2.0.29 Change Log](https://paymentplugins.com/documentation/paypal/releases/2.0.29/)
 = 2.0.28 - 10/16/26 =
