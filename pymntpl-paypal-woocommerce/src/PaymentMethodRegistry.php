@@ -4,6 +4,7 @@
 namespace PaymentPlugins\WooCommerce\PPCP;
 
 use PaymentPlugins\WooCommerce\PPCP\Assets\AssetDataApi;
+use PaymentPlugins\WooCommerce\PPCP\Cache\CacheHandler;
 use PaymentPlugins\WooCommerce\PPCP\Payments\Gateways\AbstractGateway;
 
 class PaymentMethodRegistry extends Registry\BaseRegistry {
@@ -186,6 +187,10 @@ class PaymentMethodRegistry extends Registry\BaseRegistry {
 				$context,
 				$payment_method
 			);
+			if ( $context->is_checkout() && Utils::get_order_review_payment_method() === $payment_method->id ) {
+				// The PayPal order ID comes from the session so it's never exposed in the order review URL.
+				$data['orderReviewId'] = wc_ppcp_get_container()->get( CacheHandler::class )->get( sprintf( '%s_%s', $payment_method->id, Constants::PAYPAL_ORDER_ID ) );
+			}
 			$payment_data[ $payment_method->id . '_data' ] = $data;
 		}
 

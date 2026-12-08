@@ -17,7 +17,6 @@ use PaymentPlugins\WooCommerce\PPCP\Legacy\LegacyPaymentHandler;
 use PaymentPlugins\WooCommerce\PPCP\Payments\Gateways\AbstractGateway;
 use PaymentPlugins\WooCommerce\PPCP\Utilities\NumberUtil;
 use PaymentPlugins\WooCommerce\PPCP\Utilities\OrderFilterUtil;
-use PaymentPlugins\WooCommerce\PPCP\Utilities\OrderLock;
 use PaymentPlugins\WooCommerce\PPCP\Utilities\PayPalFee;
 
 class PaymentHandler extends LegacyPaymentHandler {
@@ -116,7 +115,6 @@ class PaymentHandler extends LegacyPaymentHandler {
 				if ( $paypal_order->isApproved() || ( $paypal_order->isCreated() && $paypal_order->getPaymentSource() ) ) {
 					if ( Order::CAPTURE === $paypal_order->getIntent() ) {
 						$this->payment_method->logger->info( sprintf( 'Capturing payment for PayPal order %s via %s. Order ID: %s', $paypal_order->getId(), __METHOD__, $order->get_id() ), 'payment' );
-						OrderLock::set_order_lock( $order );
 						$paypal_order = $this->client->orders->capture( $paypal_order->getId() );
 					} else {
 						$this->payment_method->logger->info( sprintf( 'Authorizing payment for PayPal order %s via %s. Order ID: %s', $paypal_order->getId(), __METHOD__, $order->get_id() ), 'payment' );
@@ -161,7 +159,6 @@ class PaymentHandler extends LegacyPaymentHandler {
 				}
 			}
 
-			OrderLock::release_order_lock( $order );
 
 			return $result;
 		} catch ( RetryException $e ) {
@@ -363,7 +360,6 @@ class PaymentHandler extends LegacyPaymentHandler {
 		if ( $auth_id ) {
 			$authorization = $this->client->orderMode( $order )->authorizations->retrieve( $auth_id );
 			if ( ! is_wp_error( $authorization ) && ! $authorization->isCaptured() ) {
-				OrderLock::set_order_lock( $order );
 				$amount = $amount ? $amount : $order->get_total();
 				$result = $this->client->orderMode( $order )->authorizations->capture( $auth_id, [
 					'amount' => [
@@ -372,7 +368,6 @@ class PaymentHandler extends LegacyPaymentHandler {
 					]
 				] );
 				if ( is_wp_error( $result ) ) {
-					OrderLock::release_order_lock( $order );
 					$order->add_order_note( sprintf( __( 'Error capturing payment. Reason: %s', 'pymntpl-paypal-woocommerce' ),
 						$result->get_error_message() ) );
 				} else {

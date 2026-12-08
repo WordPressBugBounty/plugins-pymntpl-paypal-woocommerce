@@ -41,7 +41,7 @@ class AdminWebhookCreate extends \PaymentPlugins\WooCommerce\PPCP\Rest\Routes\Ad
 		$environment = $request['environment'];
 		$url         = \rest_url( 'wc-ppcp/v1/webhook/' . $environment );
 		$parsed_url  = \wp_parse_url( $url );
-		if ( preg_match( '/^https?:\/\/localhost/', $url ) ) {
+		if ( ( $parsed_url['host'] ?? '' ) === 'localhost' ) {
 			throw new \Exception( __( 'Webhooks cannot be configured on localhost.', 'pymntpl-paypal-woocommerce' ), 422 );
 		}
 		if ( $parsed_url['scheme'] === 'http' ) {

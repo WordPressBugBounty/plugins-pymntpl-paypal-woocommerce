@@ -94,7 +94,7 @@ class ConnectAccount extends AbstractRoute {
 			$this->client->updateApiSettings( [ "merchant_id_{$environment}" => $status->merchant_id ] );
 
 			$url = \rest_url( 'wc-ppcp/v1/webhook/' . $environment );
-			if ( ! preg_match( '/^https?:\/\/localhost/', $url ) ) {
+			if ( \wp_parse_url( $url, PHP_URL_HOST ) !== 'localhost' ) {
 				// setup the webhooks
 				$webhook = $this->client->webhooks->create( [
 					'url'         => $url,

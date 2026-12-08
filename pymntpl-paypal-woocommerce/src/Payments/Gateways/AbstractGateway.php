@@ -16,7 +16,6 @@ use PaymentPlugins\WooCommerce\PPCP\Tokens\AbstractToken;
 use PaymentPlugins\WooCommerce\PPCP\Tokens\CreditCardToken;
 use PaymentPlugins\WooCommerce\PPCP\Traits\FeaturesTrait;
 use PaymentPlugins\WooCommerce\PPCP\Traits\Settings as SettingsTrait;
-use PaymentPlugins\WooCommerce\PPCP\Utilities\OrderLock;
 use PaymentPlugins\WooCommerce\PPCP\Utilities\PayPalFee;
 use PaymentPlugins\WooCommerce\PPCP\Utils;
 
@@ -248,7 +247,6 @@ abstract class AbstractGateway extends \WC_Payment_Gateway {
 				if ( $refund ) {
 					$refund->update_meta_data( Constants::PAYPAL_REFUND, $result->id );
 				}
-				OrderLock::set_order_lock( $order, MINUTE_IN_SECONDS );
 				PayPalFee::update_net_from_refund( $result, $order, true );
 				$order->add_order_note(
 					sprintf(

@@ -33,6 +33,22 @@ class Utils {
 	}
 
 	/**
+	 * Returns the payment method ID from the order review URL.
+	 *
+	 * @since 2.0.31
+	 * @return string
+	 */
+	public static function get_order_review_payment_method() {
+		if ( ! self::is_order_review() ) {
+			return '';
+		}
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$data = json_decode( base64_decode( rawurldecode( wc_clean( wp_unslash( $_GET['_ppcp_order_review'] ) ) ) ), true );
+
+		return is_array( $data ) && isset( $data['payment_method'] ) ? (string) $data['payment_method'] : '';
+	}
+
+	/**
 	 * Validates the address for the given country
 	 *
 	 * @param $address

@@ -76,6 +76,7 @@ return array(
     'PaymentPlugins\\PayPalSDK\\Service\\PaymentService' => $vendorDir . '/paymentplugins/paypal-php-sdk/src/Service/PaymentService.php',
     'PaymentPlugins\\PayPalSDK\\Service\\PaymentTokenService' => $vendorDir . '/paymentplugins/paypal-php-sdk/src/Service/PaymentTokenService.php',
     'PaymentPlugins\\PayPalSDK\\Service\\PaymentTokenServiceV3' => $vendorDir . '/paymentplugins/paypal-php-sdk/src/Service/PaymentTokenServiceV3.php',
+    'PaymentPlugins\\PayPalSDK\\Service\\RefundService' => $vendorDir . '/paymentplugins/paypal-php-sdk/src/Service/RefundService.php',
     'PaymentPlugins\\PayPalSDK\\Service\\SetupTokenService' => $vendorDir . '/paymentplugins/paypal-php-sdk/src/Service/SetupTokenService.php',
     'PaymentPlugins\\PayPalSDK\\Service\\TrackingService' => $vendorDir . '/paymentplugins/paypal-php-sdk/src/Service/TrackingService.php',
     'PaymentPlugins\\PayPalSDK\\Service\\WebhookService' => $vendorDir . '/paymentplugins/paypal-php-sdk/src/Service/WebhookService.php',

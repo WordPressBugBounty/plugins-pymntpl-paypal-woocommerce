@@ -20,7 +20,6 @@ use PaymentPlugins\WooCommerce\PPCP\FeeCalculation;
 use PaymentPlugins\WooCommerce\PPCP\PaymentHandler;
 use PaymentPlugins\WooCommerce\PPCP\PaymentResult;
 use PaymentPlugins\WooCommerce\PPCP\Utilities\NumberUtil;
-use PaymentPlugins\WooCommerce\PPCP\Utilities\OrderLock;
 use PaymentPlugins\WooCommerce\PPCP\Utilities\PayPalFee;
 use PaymentPlugins\WooCommerce\PPCP\Utils;
 
@@ -88,7 +87,6 @@ class AbstractGateway extends \WFOCU_Gateway {
 			if ( $paypal_order->isApproved() || $paypal_order->isCreated() ) {
 				if ( $paypal_order->getPaymentSource() ) {
 					if ( Order::CAPTURE == $paypal_order->intent ) {
-						OrderLock::set_order_lock( $order );
 						$paypal_order = $client->orders->capture( $paypal_order->id );
 					} else {
 						$paypal_order = $client->orders->authorize( $paypal_order->id );

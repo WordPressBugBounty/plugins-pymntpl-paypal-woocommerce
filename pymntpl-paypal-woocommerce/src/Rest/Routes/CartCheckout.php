@@ -155,7 +155,6 @@ class CartCheckout extends AbstractCart {
 			[
 				'_ppcp_order_review' => rawurlencode( base64_encode( wp_json_encode( [
 					'payment_method' => $this->payment_method->id,
-					'paypal_order'   => $this->payment_method->payment_handler->get_paypal_order_id_from_request(),
 					'fields'         => $fields
 				] ) ) ),
 			],

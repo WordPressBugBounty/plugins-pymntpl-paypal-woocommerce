@@ -10,7 +10,6 @@ use PaymentPlugins\WooCommerce\PPCP\Logger;
 use PaymentPlugins\WooCommerce\PPCP\PaymentResult;
 use PaymentPlugins\WooCommerce\PPCP\Payments\Gateways\AbstractGateway;
 use PaymentPlugins\WooCommerce\PPCP\Utilities\NumberUtil;
-use PaymentPlugins\WooCommerce\PPCP\Utilities\OrderLock;
 use PaymentPlugins\WooCommerce\PPCP\Utilities\PayPalFee;
 use PaymentPlugins\WooCommerce\PPCP\WPPayPalClient;
 
@@ -69,7 +68,6 @@ class AbstractPaymentGateway {
 			}
 			if ( $paypal_order->isApproved() || $paypal_order->isCreated() ) {
 				if ( Order::CAPTURE == $paypal_order->intent ) {
-					OrderLock::set_order_lock( $order );
 					$paypal_order = $this->client->orders->capture( $paypal_order->id );
 				} else {
 					$paypal_order = $this->client->orders->authorize( $paypal_order->id );

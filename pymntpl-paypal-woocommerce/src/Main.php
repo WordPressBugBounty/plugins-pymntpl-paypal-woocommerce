@@ -21,6 +21,7 @@ use PaymentPlugins\WooCommerce\PPCP\Factories\CoreFactories;
 use PaymentPlugins\WooCommerce\PPCP\Fastlane\FastlaneController;
 use PaymentPlugins\WooCommerce\PPCP\Integrations\PluginIntegrationsRegistry;
 use PaymentPlugins\WooCommerce\PPCP\Orders\OrderAttributionController;
+use PaymentPlugins\WooCommerce\PPCP\Webhooks\DeferredWebhookHandler;
 use PaymentPlugins\WooCommerce\PPCP\Orders\OrderStatusController;
 use PaymentPlugins\WooCommerce\PPCP\Package\PackageController;
 use PaymentPlugins\WooCommerce\PPCP\Package\PackageRegistry;
@@ -104,6 +105,7 @@ class Main {
 		$this->container->get( OrderStatusController::class );
 		$this->container->get( Conversion\Controller::class );
 		$this->container->get( WebhookEventReceiver::class );
+		$this->container->get( DeferredWebhookHandler::class )->initialize();
 		$this->container->get( OrderApplicationUrlHandler::class );
 		$this->container->get( RefundsManager::class );
 		$this->container->get( PayPalQueryParams::class );
@@ -265,6 +267,14 @@ class Main {
 		} );
 		$this->container->register( WebhookEventReceiver::class, function ( $container ) {
 			return new WebhookEventReceiver(
+				$container->get( PayPalClient::class ),
+				$container->get( PaymentHandler::class ),
+				$container->get( Logger::class ),
+				$container->get( DeferredWebhookHandler::class )
+			);
+		} );
+		$this->container->register( DeferredWebhookHandler::class, function ( $container ) {
+			return new DeferredWebhookHandler(
 				$container->get( PayPalClient::class ),
 				$container->get( PaymentHandler::class ),
 				$container->get( Logger::class )

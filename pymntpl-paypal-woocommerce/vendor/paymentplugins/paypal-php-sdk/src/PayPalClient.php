@@ -13,6 +13,7 @@ use PaymentPlugins\PayPalSDK\Service\PaymentAuthorizationService;
 use PaymentPlugins\PayPalSDK\Service\PaymentCaptureService;
 use PaymentPlugins\PayPalSDK\Service\PaymentService;
 use PaymentPlugins\PayPalSDK\Service\PaymentTokenServiceV3;
+use PaymentPlugins\PayPalSDK\Service\RefundService;
 use PaymentPlugins\PayPalSDK\Service\SetupTokenService;
 use PaymentPlugins\PayPalSDK\Service\TrackingService;
 use PaymentPlugins\PayPalSDK\Service\WebhookService;
@@ -35,6 +36,7 @@ use PaymentPlugins\PayPalSDK\Service\PaymentTokenService;
  * @property PaymentTokenServiceV3 $paymentTokensV3
  * @property SetupTokenService $setupTokens
  * @property TrackingService $tracking
+ * @property RefundService $refunds
  */
 class PayPalClient extends Client\BaseHttpClient {
 

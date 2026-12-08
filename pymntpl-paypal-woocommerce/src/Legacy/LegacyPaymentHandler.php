@@ -15,7 +15,6 @@ use PaymentPlugins\WooCommerce\PPCP\PaymentResult;
 use PaymentPlugins\WooCommerce\PPCP\Payments\Gateways\AbstractGateway;
 use PaymentPlugins\WooCommerce\PPCP\Utilities\NumberUtil;
 use PaymentPlugins\WooCommerce\PPCP\Utilities\OrderFilterUtil;
-use PaymentPlugins\WooCommerce\PPCP\Utilities\OrderLock;
 use PaymentPlugins\WooCommerce\PPCP\Utilities\PayPalFee;
 use PaymentPlugins\WooCommerce\PPCP\WPPayPalClient;
 
@@ -112,7 +111,6 @@ class LegacyPaymentHandler {
 				if ( ( $this->use_billing_agreement && $paypal_order->isCreated() ) || $paypal_order->getStatus() === Order::APPROVED ) {
 					if ( Order::CAPTURE === $paypal_order->intent ) {
 						$this->payment_method->logger->info( sprintf( 'Capturing payment for PayPal order %s via %s. Order ID: %s', $paypal_order->getId(), __METHOD__, $order->get_id() ), 'payment' );
-						OrderLock::set_order_lock( $order );
 						$paypal_order = $this->client->orders->capture( $paypal_order->getId(), $this->get_payment_source( $order ) );
 					} else {
 						$this->payment_method->logger->info( sprintf( 'Authorizing payment for PayPal order %s via %s. Order ID: %s', $paypal_order->getId(), __METHOD__, $order->get_id() ), 'payment' );
@@ -154,7 +152,6 @@ class LegacyPaymentHandler {
 				}
 			}
 
-			OrderLock::release_order_lock( $order );
 
 			return $result;
 		} catch ( RetryException $e ) {
@@ -321,7 +318,6 @@ class LegacyPaymentHandler {
 		if ( $auth_id ) {
 			$authorization = $this->client->orderMode( $order )->authorizations->retrieve( $auth_id );
 			if ( ! is_wp_error( $authorization ) && ! $authorization->isCaptured() ) {
-				OrderLock::set_order_lock( $order );
 				$amount = $amount ? $amount : $order->get_total();
 				$result = $this->client->orderMode( $order )->authorizations->capture( $auth_id, [
 					'amount' => [
@@ -330,7 +326,6 @@ class LegacyPaymentHandler {
 					]
 				] );
 				if ( is_wp_error( $result ) ) {
-					OrderLock::release_order_lock( $order );
 					$order->add_order_note( sprintf( __( 'Error capturing payment. Reason: %s', 'pymntpl-paypal-woocommerce' ),
 						$result->get_error_message() ) );
 				} else {

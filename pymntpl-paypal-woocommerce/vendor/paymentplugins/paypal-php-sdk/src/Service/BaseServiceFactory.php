@@ -23,7 +23,8 @@ class BaseServiceFactory extends AbstractServiceFactory {
 		'paymentTokens'          => PaymentTokenService::class,
 		'paymentTokensV3'        => PaymentTokenServiceV3::class,
 		'tracking'               => TrackingService::class,
-		'setupTokens'            => SetupTokenService::class
+		'setupTokens'            => SetupTokenService::class,
+		'refunds'                => RefundService::class
 	);
 
 	public function getClass( $classname ) {

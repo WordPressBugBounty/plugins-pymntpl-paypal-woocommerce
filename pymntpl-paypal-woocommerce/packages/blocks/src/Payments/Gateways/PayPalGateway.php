@@ -5,6 +5,9 @@ namespace PaymentPlugins\PPCP\Blocks\Payments\Gateways;
 
 use PaymentPlugins\PPCP\Blocks\Utils\ActionUtils;
 use PaymentPlugins\WooCommerce\PPCP\Admin\Settings\AdvancedSettings;
+use PaymentPlugins\WooCommerce\PPCP\Cache\CacheHandler;
+use PaymentPlugins\WooCommerce\PPCP\Constants;
+use PaymentPlugins\WooCommerce\PPCP\Utils;
 
 /**
  * Class PayPalGateway
@@ -79,14 +82,18 @@ class PayPalGateway extends AbstractGateway {
 			}, $sources ) ),
 		];
 
-		if ( $this->is_redirect_with_order() ) {
-			// phpcs:disable WordPress.Security.ValidatedSanitizedInput.InputNotValidated
-			$redirect_data = json_decode( base64_decode( rawurldecode( wc_clean( wp_unslash( $_REQUEST['_ppcp_order_review'] ) ) ) ), true );
-			if ( isset( $redirect_data['paypal_order'] ) ) {
-				$order = $this->client->orders->retrieve( $redirect_data['paypal_order'] );
+		if ( $this->is_redirect_with_order() && Utils::get_order_review_payment_method() === $this->name ) {
+			// The PayPal order ID comes from the session so another buyer's order can't be read by its ID.
+			$paypal_order_id = wc_ppcp_get_container()->get( CacheHandler::class )->get( sprintf( '%s_%s', $this->name, Constants::PAYPAL_ORDER_ID ) );
+			if ( $paypal_order_id ) {
+				$order = $this->client->orders->retrieve( $paypal_order_id );
 				if ( ! is_wp_error( $order ) ) {
 					$data['paymentData']  = [
-						'order'   => $order,
+						'order'   => [
+							'payer' => [
+								'email_address' => $order->payer->email_address ?? ''
+							]
+						],
 						'orderId' => $order->getId()
 					];
 					$data['errorMessage'] = __( 'Some required fields are missing. Please review your details and then complete your order with PayPal.', 'pymntpl-paypal-woocommerce' );
