@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Payment Plugins for PayPal WooCommerce plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Payment Plugins for PayPal WooCommerce 2.0.31\n"
+"Project-Id-Version: Payment Plugins for PayPal WooCommerce 2.0.32\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/pymntpl-paypal-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-08T15:24:51+00:00\n"
+"POT-Creation-Date: 2026-12-11T06:55:23+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pymntpl-paypal-woocommerce\n"
@@ -162,7 +162,7 @@ msgid "Pay with PayPal"
 msgstr ""
 
 #: packages/checkoutwc/src/PaymentGateways/AbstractPaymentGateway.php:134
-#: src/Payments/Gateways/AbstractGateway.php:238
+#: src/Payments/Gateways/AbstractGateway.php:239
 #, php-format
 msgid "Error processing refund. Reason: %s"
 msgstr ""
@@ -554,8 +554,8 @@ msgstr ""
 #: packages/woocommerce-subscriptions/src/PaymentController.php:104
 #: packages/woocommerce-subscriptions/src/PaymentController.php:428
 #: packages/woocommerce-subscriptions/src/PaymentController.php:439
-#: src/Payments/Gateways/AbstractGateway.php:288
-#: src/Payments/Gateways/AbstractGateway.php:303
+#: src/Payments/Gateways/AbstractGateway.php:289
+#: src/Payments/Gateways/AbstractGateway.php:304
 #: src/Traits/VaultTokenTrait.php:47
 msgid "You do not have permission to use this payment method."
 msgstr ""
@@ -605,7 +605,7 @@ msgid "Recurring payment failed. Reason: %s"
 msgstr ""
 
 #: packages/woocommerce-subscriptions/src/PaymentController.php:424
-#: src/Payments/Gateways/AbstractGateway.php:284
+#: src/Payments/Gateways/AbstractGateway.php:285
 msgid "A payment token ID is required when adding a payment method."
 msgstr ""
 
@@ -1451,20 +1451,20 @@ msgid "PayPal capture status is pending. Reason: %1$s. Payment will complete whe
 msgstr ""
 
 #: src/Legacy/LegacyPaymentHandler.php:202
-#: src/Payments/Gateways/AbstractGateway.php:449
+#: src/Payments/Gateways/AbstractGateway.php:450
 #, php-format
 msgid "PayPal order %s created. %s"
 msgstr ""
 
 #: src/Legacy/LegacyPaymentHandler.php:203
-#: src/Payments/Gateways/AbstractGateway.php:451
+#: src/Payments/Gateways/AbstractGateway.php:452
 #: src/Traits/CardPaymentNoteTrait.php:28
 #, php-format
 msgid "Capture ID: %s"
 msgstr ""
 
 #: src/Legacy/LegacyPaymentHandler.php:203
-#: src/Payments/Gateways/AbstractGateway.php:451
+#: src/Payments/Gateways/AbstractGateway.php:452
 #: src/Traits/CardPaymentNoteTrait.php:30
 #, php-format
 msgid "Authorization ID: %s"
@@ -1627,22 +1627,22 @@ msgstr ""
 msgid "Google Pay"
 msgstr ""
 
-#: src/Payments/Gateways/AbstractGateway.php:217
+#: src/Payments/Gateways/AbstractGateway.php:218
 #, php-format
 msgid "There was an error processing your payment. Reason: %s"
 msgstr ""
 
-#: src/Payments/Gateways/AbstractGateway.php:253
+#: src/Payments/Gateways/AbstractGateway.php:254
 #: src/Webhooks/DeferredWebhookHandler.php:235
 #, php-format
 msgid "Order refunded in PayPal. Amount: %1$s. Refund ID: %2$s"
 msgstr ""
 
-#: src/Payments/Gateways/AbstractGateway.php:273
+#: src/Payments/Gateways/AbstractGateway.php:274
 msgid "You must be logged in to add a payment method."
 msgstr ""
 
-#: src/Payments/Gateways/AbstractGateway.php:276
+#: src/Payments/Gateways/AbstractGateway.php:277
 msgid "This payment method does not supports vaulting."
 msgstr ""
 

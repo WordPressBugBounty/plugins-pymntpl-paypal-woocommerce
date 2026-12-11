@@ -135,17 +135,38 @@ class CartItem extends AbstractCart {
 	}
 
 	private function get_add_to_cart_params( \WP_REST_Request $request ) {
-		$args = [
+		$variation_id = absint( $request->get_param( 'variation_id' ) );
+		$args         = [
 			'product_id'   => $request->get_param( 'product_id' ),
 			'qty'          => $request->get_param( 'qty' ),
-			'variation_id' => $request->get_param( 'variation_id' ) == null ? 0 : $request->get_param( 'variation_id' ),
-			'variation'    => $request->get_param( 'variation' )
+			'variation_id' => $variation_id,
+			'variation'    => $variation_id > 0 ? $this->sanitize_variation_attributes( $request->get_param( 'variation' ) ) : []
 		];
-		if ( ! $args['variation'] ) {
-			$args['variation'] = [];
-		}
 
 		return array_values( $args );
+	}
+
+	/**
+	 * Only keep attribute_* keys with scalar values. Mirrors WC_Form_Handler::add_to_cart_handler_variable()
+	 * so arbitrary keys/values can't be stored as cart item data and later saved as order item meta.
+	 *
+	 * @param mixed $variation
+	 *
+	 * @return array
+	 */
+	private function sanitize_variation_attributes( $variation ) {
+		$attributes = [];
+		if ( ! is_array( $variation ) ) {
+			return $attributes;
+		}
+		foreach ( $variation as $key => $value ) {
+			if ( ! is_string( $key ) || 0 !== strpos( $key, 'attribute_' ) || ! is_scalar( $value ) ) {
+				continue;
+			}
+			$attributes[ sanitize_title( $key ) ] = wc_clean( $value );
+		}
+
+		return $attributes;
 	}
 
 }
