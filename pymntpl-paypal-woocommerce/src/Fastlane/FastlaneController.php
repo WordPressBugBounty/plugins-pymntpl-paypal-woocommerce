@@ -70,7 +70,7 @@ class FastlaneController {
 
 		// If no cached token, request a new one
 		if ( ! $access_token ) {
-			$domain   = preg_replace( '/^www\./', '', $_SERVER['HTTP_HOST'] ?? '' );
+			$domain   = preg_replace( '/^www\./', '', (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
 			$response = $this->client->auth->create( null, [
 				'grant_type'    => 'client_credentials',
 				'response_type' => 'client_token',
@@ -81,10 +81,12 @@ class FastlaneController {
 			if ( ! is_wp_error( $response ) ) {
 				// Calculate expiration (token duration minus 100 seconds buffer)
 				$expiration = absint( $response->expires_in ) - 100;
-				set_transient( 'wc_ppcp_client_token_' . $environment, $response->access_token, $expiration );
+				if ( $expiration > 0 ) {
+					set_transient( 'wc_ppcp_client_token_' . $environment, $response->access_token, $expiration );
+				}
 				$access_token = $response->access_token;
 			} else {
-				$this->log->info( 'There was an error generating the client token used for Fastlane. Error: %s', $response->get_error_message() );
+				$this->log->error( sprintf( 'There was an error generating the client token used for Fastlane. Error: %s', $response->get_error_message() ) );
 
 				return; // Exit if error occurred
 			}

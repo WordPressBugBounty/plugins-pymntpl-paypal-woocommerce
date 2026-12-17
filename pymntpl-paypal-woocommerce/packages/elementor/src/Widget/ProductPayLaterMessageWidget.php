@@ -147,8 +147,7 @@ class ProductPayLaterMessageWidget extends AbstractWidget {
         ?>
         <script>
             function renderMessage() {
-                debugger;
-                var settings = JSON.parse('{{{JSON.stringify(settings)}}}');
+                var settings = {{{ JSON.stringify(settings).replace(/</g, '\\u003c') }}};
                 var options = {
                     amount: 100,
                     currency: 'USD',

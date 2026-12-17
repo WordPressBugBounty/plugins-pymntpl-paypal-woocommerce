@@ -36,6 +36,14 @@ class NumberUtil {
 		return NumberUtil::round( $value, $decimals );
 	}
 
+	/**
+	 * Converts a value to the currency's smallest unit, e.g. cents.
+	 *
+	 * @param mixed  $value
+	 * @param string $currency
+	 *
+	 * @return int
+	 */
 	public static function add_precision( $value, $currency ) {
 		if ( ! is_numeric( $value ) ) {
 			$value = 0;
@@ -56,9 +64,7 @@ class NumberUtil {
 		$value = $value * pow( 10, $exp );
 
 		// Round to remove any floating point precision issues
-		$value = round( $value, 0, PHP_ROUND_HALF_UP );
-
-		return $value;
+		return (int) round( $value, 0, PHP_ROUND_HALF_UP );
 	}
 
 }

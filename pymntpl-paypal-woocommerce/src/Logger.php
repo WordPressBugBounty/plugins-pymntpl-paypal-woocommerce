@@ -57,8 +57,19 @@ class Logger {
 		 * 3. If there is a message, and arg count is greater than one, then still write the lone message
 		 */
 		if ( $msg ) {
-			$this->log->log( $lvl, $msg, [ 'source' => $this->get_source() ] );
+			$this->log->log( $lvl, $this->redact( $msg ), [ 'source' => $this->get_source() ] );
 		}
+	}
+
+	/**
+	 * Redacts sensitive values from the message, e.g. the cart token in the order update callback URL.
+	 *
+	 * @param string $msg
+	 *
+	 * @return string
+	 */
+	private function redact( $msg ) {
+		return (string) preg_replace( '/(cart_token=)[^&\s\'"]+/', '$1[redacted]', (string) $msg );
 	}
 
 	public function info( $msg, ...$args ) {

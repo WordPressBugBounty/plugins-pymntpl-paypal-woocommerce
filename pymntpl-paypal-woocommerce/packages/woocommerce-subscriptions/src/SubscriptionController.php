@@ -75,6 +75,8 @@ class SubscriptionController {
 		], 10, 2 );
 		add_filter( 'wc_ppcp_show_card_save_checkbox', [ $this, 'show_card_save_checkbox' ] );
 		add_filter( 'wc_ppcp_add_payment_method_data', [ $this, 'add_payment_method_data' ], 10, 3 );
+		// Runs after PayPalGateway::add_query_params() sets the gateway's intent.
+		add_action( 'wc_ppcp_paypal_query_params', [ $this, 'add_paypal_query_params' ], 20, 2 );
 		add_filter( 'wc_ppcp_payment_method_save_required', [ $this, 'get_payment_method_save_required' ], 10, 2 );
 		add_filter( 'wc_ppcp_checkout_payment_method_save_required', [
 			$this,
@@ -98,6 +100,8 @@ class SubscriptionController {
 		add_filter( 'wc_ppcp_blocks_get_extended_data', [ $this, 'get_extended_schema_data' ] );
 
 		add_filter( 'wc_ppcp_cart_shipping_packages', [ $this, 'get_shipping_packages' ] );
+
+		add_filter( 'wc_ppcp_order_return_needs_payment', [ $this, 'order_return_needs_payment' ], 10, 2 );
 	}
 
 	/**
@@ -148,6 +152,23 @@ class SubscriptionController {
 	private function is_change_payment_method_request() {
 		return did_action( 'woocommerce_subscriptions_pre_update_payment_method' )
 		       || \WC_Subscriptions_Change_Payment_Gateway::$is_request_to_change_payment;
+	}
+
+	/**
+	 * Changing a subscription's payment method with a billing agreement returns from PayPal with the subscription's ID.
+	 * The subscription doesn't need payment, but it must still be processed.
+	 *
+	 * @param bool      $needs_payment
+	 * @param \WC_Order $order
+	 *
+	 * @return bool
+	 */
+	public function order_return_needs_payment( $needs_payment, $order ) {
+		if ( ! $needs_payment && wcs_is_subscription( $order ) && $this->is_change_payment_method_request() ) {
+			return true;
+		}
+
+		return $needs_payment;
 	}
 
 	public function save_order_metadata( \WC_Order $order, Order $paypal_order, AbstractGateway $payment_method, AbstractToken $token ) {
@@ -379,30 +400,57 @@ class SubscriptionController {
 	 * @return array
 	 */
 	public function add_payment_method_data( $data, $context, $payment_method ) {
-		if ( ! $this->is_manual_renewal_required() ) {
-			if ( $context->is_checkout() || $context->is_cart() ) {
-				if ( \WC_Subscriptions_Cart::cart_contains_free_trial() && WC()->cart->get_total( 'edit' ) == 0 ) {
-					$data['needsSetupToken'] = true;
-				}
-			} elseif ( $context->is_product() && $context->get_product_id() ) {
-				$product = \wc_get_product( $context->get_product_id() );
-				if ( \WC_Subscriptions_Product::is_subscription( $product ) ) {
-					$data['needsSetupToken'] = \WC_Subscriptions_Product::get_trial_length( $product ) > 0;
-				}
-			} elseif ( \WC_Subscriptions_Change_Payment_Gateway::$is_request_to_change_payment ) {
-				$data['needsSetupToken'] = true;
-			} elseif ( $context->is_order_pay() ) {
-				// When there is a subscription associated with the order, the order pay page redirects to the checkout page.
-				// The same applies for failed renewal orders.
-			} else {
-				if ( \WC_Subscriptions_Cart::cart_contains_free_trial() && WC()->cart->get_total( 'edit' ) == 0 ) {
-					$data['needsSetupToken'] = true;
-				}
-			}
+		if ( $this->needs_setup_token( $context ) ) {
+			$data['needsSetupToken'] = true;
 		}
 
-
 		return $data;
+	}
+
+	/**
+	 * PayPal approves setup tokens as capture, so the SDK intent must be capture when the payment method is saved
+	 * without a purchase, e.g. a free trial.
+	 *
+	 * @param \PaymentPlugins\WooCommerce\PPCP\PayPalQueryParams $query_params
+	 * @param \PaymentPlugins\WooCommerce\PPCP\ContextHandler    $context
+	 *
+	 * @return void
+	 */
+	public function add_paypal_query_params( $query_params, $context ) {
+		if ( $query_params->flow === 'checkout' && $this->needs_setup_token( $context ) ) {
+			$query_params->intent = 'capture';
+		}
+	}
+
+	/**
+	 * Returns true if the payment method is saved with a setup token instead of a payment, e.g. a free trial.
+	 *
+	 * @param \PaymentPlugins\WooCommerce\PPCP\ContextHandler $context
+	 *
+	 * @return bool
+	 */
+	private function needs_setup_token( $context ) {
+		if ( $this->is_manual_renewal_required() ) {
+			return false;
+		}
+		if ( $context->is_checkout() || $context->is_cart() ) {
+			return \WC_Subscriptions_Cart::cart_contains_free_trial() && WC()->cart->get_total( 'edit' ) == 0;
+		}
+		if ( $context->is_product() && $context->get_product_id() ) {
+			$product = \wc_get_product( $context->get_product_id() );
+
+			return \WC_Subscriptions_Product::is_subscription( $product ) && \WC_Subscriptions_Product::get_trial_length( $product ) > 0;
+		}
+		if ( \WC_Subscriptions_Change_Payment_Gateway::$is_request_to_change_payment ) {
+			return true;
+		}
+		if ( $context->is_order_pay() ) {
+			// When there is a subscription associated with the order, the order pay page redirects to the checkout page.
+			// The same applies for failed renewal orders.
+			return false;
+		}
+
+		return \WC_Subscriptions_Cart::cart_contains_free_trial() && WC()->cart->get_total( 'edit' ) == 0;
 	}
 
 	/**

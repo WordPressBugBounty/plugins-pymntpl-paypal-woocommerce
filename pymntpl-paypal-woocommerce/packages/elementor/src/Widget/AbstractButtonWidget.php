@@ -33,7 +33,7 @@ abstract class AbstractButtonWidget extends AbstractWidget {
             <#}#>
         </div>
         <script>
-            var settings = JSON.parse('{{{JSON.stringify(settings)}}}');
+            var settings = {{{ JSON.stringify(settings).replace(/</g, '\\u003c') }}};
 
             function renderButtons() {
                 var elements = document.querySelectorAll('.wc-ppcp-product-buttons-container [data-paypal-funding]');
@@ -72,10 +72,10 @@ abstract class AbstractButtonWidget extends AbstractWidget {
                 var button = paymentsClient.createButton({
                     onClick: function () {
                     },
-                    buttonBorderType: '<?php echo $this->get_gateway( 'ppcp_googlepay' )->get_option( 'button_border' ) ?>',
+                    buttonBorderType: '<?php echo esc_js( $this->get_gateway( 'ppcp_googlepay' )->get_option( 'button_border' ) ) ?>',
                     buttonColor: settings.button_color_googlepay,
                     buttonType: settings.button_type_googlepay,
-                    buttonRadius: parseInt(<?php echo $this->get_gateway( 'ppcp_googlepay' )->get_option( 'button_radius', '4' ) ?>),
+                    buttonRadius: <?php echo absint( $this->get_gateway( 'ppcp_googlepay' )->get_option( 'button_radius', '4' ) ) ?>,
                     buttonSizeMode: settings.button_size_googlepay,
                 });
                 var container = document.getElementById('wc-ppcp-google-button');

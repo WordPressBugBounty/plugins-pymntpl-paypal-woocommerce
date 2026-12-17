@@ -9,7 +9,7 @@ use PaymentPlugins\WooCommerce\PPCP\Cache\CacheInterface;
 use PaymentPlugins\WooCommerce\PPCP\Payments\PaymentGateways;
 
 /**
- * @deprecated 4.0.0 - This class is no longer needed since the plugin triggers the 'update_checkout' event client side
+ * @deprecated - This class is no longer needed since the plugin triggers the 'update_checkout' event client side
  * to ensure the checkout fields get updated.
  */
 class AjaxFrontendHandler {

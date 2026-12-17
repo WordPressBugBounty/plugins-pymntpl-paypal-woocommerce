@@ -80,7 +80,21 @@ class OrderApplicationUrlHandler {
 		if ( $order_id && $order_key && $payment_method_id ) {
 			$order = wc_get_order( $order_id );
 			if ( $order && $order->key_is_valid( $order_key ) ) {
-				$payment_gateway = $this->payment_gateways->get_gateway( $payment_method_id );
+				/**
+				 * Filters whether the order is processed when the customer returns from PayPal. Paid orders aren't processed,
+				 * e.g. the customer reloads the return URL from their browser history.
+				 *
+				 * @param bool      $needs_payment
+				 * @param \WC_Order $order
+				 *
+				 * @since 2.0.33
+				 */
+				if ( ! apply_filters( 'wc_ppcp_order_return_needs_payment', $order->needs_payment(), $order ) ) {
+					wp_safe_redirect( $order->get_checkout_order_received_url() );
+					exit;
+				}
+
+				$payment_gateway = $this->payment_gateways->get_gateway( $order->get_payment_method() );
 				if ( ! $payment_gateway ) {
 					return;
 				}
@@ -130,6 +144,7 @@ class OrderApplicationUrlHandler {
 				// Set the order ID so it can be retrieved
 				$_POST["{$payment_gateway->id}_paypal_order_id"] = $token;
 				$_POST["{$payment_gateway->id}_billing_token"]   = $ba_token;
+				unset( $_POST[ 'wc-' . $payment_gateway->id . '-payment-token' ] ); // phpcs:ignore WordPress.Security.NonceVerification.Missing
 
 				if ( $setup_token_id && $payment_gateway->supports( 'vault' ) ) {
 					/**

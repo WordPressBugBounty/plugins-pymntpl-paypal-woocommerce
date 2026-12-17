@@ -42,6 +42,9 @@ class WebhookRoute extends AbstractRoute {
 		// authenticate the request
 		$environment = $request->get_param( 'environment' );
 		$payload     = \json_decode( $request->get_body(), true );
+		$event_type  = \is_array( $payload ) && isset( $payload['event_type'] ) && \is_string( $payload['event_type'] )
+			? substr( sanitize_text_field( $payload['event_type'] ), 0, 100 )
+			: '';
 		try {
 			$this->validate_headers();
 			// get the webhook ID
@@ -57,16 +60,16 @@ class WebhookRoute extends AbstractRoute {
 				'webhook_event'     => $payload
 			];
 
-			$this->log->info(
-				sprintf( 'Webhook received. Event: %s', $payload['event_type'] ),
-				sprintf( ' Payload: %s', print_r( $payload, true ) ),
-				'webhook'
-			);
-
-			if ( has_action( $this->get_action_name( $payload['event_type'] ) ) ) {
+			if ( has_action( $this->get_action_name( $event_type ) ) ) {
 				$result = $this->client->environment( $environment )->webhooks->verifySignature( $params );
 				if ( ! is_wp_error( $result ) ) {
 					if ( $result->verification_status === 'SUCCESS' ) {
+						$this->log->info(
+							sprintf( 'Webhook received. Event: %s', $event_type ),
+							sprintf( ' Payload: %s', print_r( $payload, true ) ),
+							'webhook'
+						);
+
 						return parent::handle_request( $request );
 					}
 				}
@@ -75,7 +78,7 @@ class WebhookRoute extends AbstractRoute {
 				$this->stop();
 			}
 		} catch ( \Exception $e ) {
-			$this->log->error( sprintf( 'Webhook failed. Event: %s. Reason: %s', $payload['event_type'], $e->getMessage() ) );
+			$this->log->error( sprintf( 'Webhook failed. Event: %s. Reason: %s', $event_type, $e->getMessage() ) );
 
 			return new \WP_Error( 'INVALID_WEBHOOK', $e->getMessage(), [ 'status' => 400 ] );
 		}

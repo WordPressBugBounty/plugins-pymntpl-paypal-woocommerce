@@ -116,15 +116,32 @@ class WebhookEventReceiver {
 		$settings = wc_ppcp_get_container()->get( AdvancedSettings::class );
 		$enabled  = wc_string_to_bool( $settings->get_option( 'dispute_resolved', 'yes' ) );
 		if ( $enabled ) {
+			$dispute_created_status = preg_replace( '/^wc-/', '', $settings->get_option( 'dispute_created_status', 'on-hold' ) );
 			foreach ( $dispute->disputed_transactions as $txn ) {
 				$txn_id = $txn->seller_transaction_id;
 				$order  = QueryUtil::get_wc_order_from_paypal_txn( $txn_id );
 				if ( $order ) {
 					$status = $order->get_meta( Constants::DISPUTE_STATUS );
-					if ( ! $status ) {
-						$status = $order->needs_processing() ? 'processing' : 'completed';
-					}
 					$order->delete_meta_data( Constants::DISPUTE_STATUS );
+					// Only restore the status if the order is still in the status set when the dispute was created, e.g. a refunded order stays refunded.
+					if ( ! $status || ! $order->has_status( $dispute_created_status ) ) {
+						if ( ! $status ) {
+							$reason = __( 'No order status was saved when the dispute was created.', 'pymntpl-paypal-woocommerce' );
+						} else {
+							$reason = sprintf(
+								__( 'The order status %1$s does not match the dispute created status %2$s.', 'pymntpl-paypal-woocommerce' ),
+								wc_get_order_status_name( $order->get_status() ),
+								wc_get_order_status_name( $dispute_created_status )
+							);
+						}
+						$order->add_order_note( sprintf(
+							__( 'Dispute %1$s resolved. The order status was not changed. %2$s', 'pymntpl-paypal-woocommerce' ),
+							$dispute->dispute_id,
+							$reason
+						) );
+						$order->save();
+						continue;
+					}
 					$order->update_status( $status, sprintf( __( 'Dispute %1$s resolved.', 'pymntpl-paypal-woocommerce' ), $dispute->dispute_id ) );
 				}
 			}

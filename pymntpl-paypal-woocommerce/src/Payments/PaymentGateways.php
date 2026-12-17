@@ -232,7 +232,9 @@ class PaymentGateways {
 		 * @var APISettings $api_settings
 		 */
 		$api_settings = wc_ppcp_get_container()->get( APISettings::class );
-		if ( $api_settings->is_admin_only_mode() && ( ! is_admin() && ! wc()->is_rest_api_request() && ! defined( 'DOING_CRON' ) ) ) {
+		$is_store_api = method_exists( WC(), 'is_store_api_request' ) && WC()->is_store_api_request();
+		if ( $api_settings->is_admin_only_mode()
+		     && ( $is_store_api || ( ! is_admin() && ! WC()->is_rest_api_request() && ! defined( 'DOING_CRON' ) ) ) ) {
 			if ( ! current_user_can( 'manage_woocommerce' ) ) {
 				foreach ( $this->payment_method_registry->get_registered_integrations() as $integration ) {
 					unset( $gateways[ $integration->id ] );

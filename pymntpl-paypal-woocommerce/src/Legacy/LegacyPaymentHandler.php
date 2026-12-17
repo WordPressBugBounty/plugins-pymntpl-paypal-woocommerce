@@ -35,6 +35,11 @@ class LegacyPaymentHandler {
 
 	protected $use_billing_agreement = false;
 
+	/**
+	 * @var bool True when the PayPal order was completed outside the plugin and the WC order must be reviewed.
+	 */
+	protected $review_required = false;
+
 	public function __construct( WPPayPalClient $client, CoreFactories $factories, CacheInterface $cache ) {
 		$this->client    = $client;
 		$this->factories = $factories;
@@ -51,6 +56,7 @@ class LegacyPaymentHandler {
 
 	public function process_payment( \WC_Order $order ) {
 		$this->set_processing( 'payment' );
+		$this->review_required = false;
 		$this->factories->initialize( $order );
 		$paypal_order = null;
 		$needs_update = false;
@@ -176,6 +182,11 @@ class LegacyPaymentHandler {
 	 * @param PaymentResult $result
 	 */
 	public function payment_complete( \WC_Order $order, PaymentResult $result ) {
+		if ( $this->review_required ) {
+			$this->payment_requires_review( $order, $result );
+
+			return;
+		}
 		if ( $result->is_captured() ) {
 			PayPalFee::add_fee_to_order( $order, $result->get_capture()->getSellerReceivableBreakdown(), false );
 			$capture = $result->get_capture();
@@ -196,6 +207,79 @@ class LegacyPaymentHandler {
 		$this->add_payment_complete_message( $order, $result );
 		$this->save_order_meta_data( $order, $result->paypal_order );
 		do_action( 'wc_ppcp_order_payment_complete', $order, $result, $this );
+	}
+
+	/**
+	 * The completed PayPal order's amount is less than the WC order total, e.g. it was created or captured outside the plugin.
+	 * Record the payment so the order stays linked to PayPal (e.g. for refunds), but put the order on hold
+	 * for the merchant to review instead of completing it. Used by checkout and the capture completed webhook.
+	 *
+	 * @param \WC_Order     $order
+	 * @param PaymentResult $result
+	 */
+	public function payment_requires_review( \WC_Order $order, PaymentResult $result ) {
+		$paypal_order = $result->get_paypal_order();
+		if ( $result->is_captured() ) {
+			PayPalFee::add_fee_to_order( $order, $result->get_capture()->getSellerReceivableBreakdown(), false );
+			$order->set_transaction_id( $result->get_capture_id() );
+		} else {
+			$order->set_transaction_id( $result->get_authorization_id() );
+			$order->update_meta_data( Constants::AUTHORIZATION_ID, $result->get_authorization_id() );
+		}
+		list( $paypal_amount, $currency ) = $this->get_paypal_order_amount( $paypal_order );
+		$this->add_payment_complete_message( $order, $result );
+		$this->save_order_meta_data( $order, $paypal_order );
+		$order->update_status(
+			'on-hold',
+			sprintf(
+				__( 'PayPal order %1$s amount is less than the order total. PayPal amount: %2$s. Order total: %3$s. Review the payment before fulfilling this order.', 'pymntpl-paypal-woocommerce' ),
+				$paypal_order->getId(),
+				wc_price( $paypal_amount, [ 'currency' => $currency ] ),
+				wc_price( $order->get_total(), [ 'currency' => $order->get_currency() ] )
+			)
+		);
+	}
+
+	/**
+	 * Returns the PayPal order's total across its purchase units, and its currency.
+	 *
+	 * @param Order $paypal_order
+	 *
+	 * @return array [ float $amount, string|null $currency ]
+	 */
+	public function get_paypal_order_amount( Order $paypal_order ) {
+		$amount   = 0;
+		$currency = null;
+		foreach ( $paypal_order->getPurchaseUnits() as $purchase_unit ) {
+			/**
+			 * @var PurchaseUnit $purchase_unit
+			 */
+			if ( $purchase_unit->getAmount() ) {
+				$amount   += (float) $purchase_unit->getAmount()->getValue();
+				$currency = $purchase_unit->getAmount()->getCurrencyCode();
+			}
+		}
+
+		return [ $amount, $currency ];
+	}
+
+	/**
+	 * Returns true if the completed PayPal order's currency matches the WC order's and its total isn't less than
+	 * the WC order total. A higher PayPal amount is allowed, e.g. a merchant increased the authorized amount.
+	 *
+	 * @param Order     $paypal_order
+	 * @param \WC_Order $order
+	 *
+	 * @return bool
+	 */
+	public function is_valid_completed_order_amount( Order $paypal_order, \WC_Order $order ) {
+		list( $amount, $currency ) = $this->get_paypal_order_amount( $paypal_order );
+		if ( $currency !== $order->get_currency() ) {
+			return false;
+		}
+
+		// Compare in the currency's smallest unit (e.g. cents) so the values are whole numbers.
+		return NumberUtil::add_precision( $amount, $currency ) >= NumberUtil::add_precision( $order->get_total(), $currency );
 	}
 
 	public function add_payment_complete_message( \WC_Order $order, PaymentResult $result ) {
@@ -529,6 +613,15 @@ class LegacyPaymentHandler {
 				$this->payment_method->logger->info( sprintf( 'PayPal order %1$s not bound to session for store order %2$s. Creating a new PayPal order.', $paypal_order->getId(), $order->get_id() ), 'payment' );
 				throw new RetryException( 'Create new order' );
 			}
+		}
+
+		// A completed PayPal order can't be updated, so its amount may never have been synced with the WC order, e.g. it was
+		// created or captured in the browser, with or without a custom_id. If the amount is less than the order total, the order is put on hold.
+		// DeferredWebhookHandler::process_capture_completed() applies the same check.
+		if ( $paypal_order->isComplete() && ! $this->is_valid_completed_order_amount( $paypal_order, $order ) ) {
+			$this->cache->delete( sprintf( '%s_%s', $this->payment_method->id, Constants::PAYPAL_ORDER_ID ) );
+			$this->review_required = true;
+			$this->payment_method->logger->error( sprintf( 'PayPal order %1$s amount is less than order %2$s total. The order will be placed on hold via %3$s.', $paypal_order->getId(), $order->get_id(), __METHOD__ ), 'payment' );
 		}
 
 		// Skip gateway validation for already-completed orders; those are handled by the ID check above.

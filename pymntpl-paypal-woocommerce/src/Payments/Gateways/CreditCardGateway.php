@@ -384,7 +384,8 @@ class CreditCardGateway extends AbstractGateway {
 		if ( ! \is_array( $value ) ) {
 			$value = [];
 		}
-		$svg = '';
+		$value = array_values( array_intersect( $value, array_keys( $this->get_form_fields()['card_icons']['options'] ?? [] ) ) );
+		$svg   = '';
 
 		if ( $value ) {
 			// Calculate total width for the container SVG

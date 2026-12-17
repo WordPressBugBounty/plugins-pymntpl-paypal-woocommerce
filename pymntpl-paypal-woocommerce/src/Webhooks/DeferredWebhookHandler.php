@@ -5,6 +5,8 @@ namespace PaymentPlugins\WooCommerce\PPCP\Webhooks;
 use PaymentPlugins\WooCommerce\PPCP\Constants;
 use PaymentPlugins\WooCommerce\PPCP\Logger;
 use PaymentPlugins\WooCommerce\PPCP\PaymentHandler;
+use PaymentPlugins\WooCommerce\PPCP\PaymentMethodRegistry;
+use PaymentPlugins\WooCommerce\PPCP\PaymentResult;
 use PaymentPlugins\WooCommerce\PPCP\Payments\Gateways\AbstractGateway;
 use PaymentPlugins\WooCommerce\PPCP\Utilities\PayPalFee;
 use PaymentPlugins\WooCommerce\PPCP\Utilities\QueryUtil;
@@ -134,6 +136,15 @@ class DeferredWebhookHandler {
 		if ( ! $capture_id || ! $this->needs_payment_complete( $order ) ) {
 			return;
 		}
+		// Only orders paid with one of this plugin's gateways are processed. The merchant may have changed the order's
+		// payment method, or the capture's custom_id names an order paid another way (e.g. BACS).
+		$payment_method = wc_ppcp_get_container()->get( PaymentMethodRegistry::class )->get_payment_method( $order->get_payment_method() );
+		if ( ! $payment_method ) {
+			$this->logger->info( sprintf( 'Capture %1$s skipped via %2$s. Order %3$s payment method %4$s is not a PayPal plugin gateway.', $capture_id, __METHOD__, $order->get_id(), $order->get_payment_method() ), 'webhook' );
+
+			return;
+		}
+		$this->payment_handler->set_payment_method( $payment_method );
 		// The webhook's order ID is used first since the order meta may not have been saved, e.g. a network error during checkout.
 		$paypal_order_id = $paypal_order_id ?: $order->get_meta( Constants::ORDER_ID );
 		if ( ! $paypal_order_id ) {
@@ -154,15 +165,20 @@ class DeferredWebhookHandler {
 		$order->update_meta_data( Constants::PAYPAL_FEE, 0 );
 		$order->update_meta_data( Constants::PAYPAL_NET, 0 );
 
+		// Same check as the payment handler's validate_paypal_order(). The PayPal order may have been created or captured
+		// outside the plugin (e.g. in the browser) with a custom_id that names this order, so don't trust its amount.
+		if ( ! $this->payment_handler->is_valid_completed_order_amount( $paypal_order, $order ) ) {
+			$this->logger->error( sprintf( 'PayPal order %1$s amount is less than order %2$s total. The order will be placed on hold via %3$s.', $paypal_order->getId(), $order->get_id(), __METHOD__ ), 'webhook' );
+			$this->payment_handler->payment_requires_review( $order, new PaymentResult( $paypal_order, $order, $payment_method ) );
+
+			return;
+		}
+
 		PayPalFee::add_fee_to_order( $order, $capture->seller_receivable_breakdown, false );
 
 		$order->delete_meta_data( Constants::CAPTURE_STATUS );
 		$order->payment_complete( $capture->getId() );
-		$payment_method = wc_get_payment_gateway_by_order( $order );
-		if ( $payment_method instanceof AbstractGateway ) {
-			$this->payment_handler->set_payment_method( $payment_method );
-			$this->payment_handler->save_order_meta_data( $order, $paypal_order );
-		}
+		$this->payment_handler->save_order_meta_data( $order, $paypal_order );
 	}
 
 	/**

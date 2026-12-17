@@ -65,13 +65,14 @@ class OrderPay extends AbstractRoute {
 	 * @todo add purchase unit shipping address
 	 */
 	public function handle_post_request( \WP_REST_Request $request ) {
+		$paypal_order = null;
 		try {
 			$order = wc_get_order( absint( $request['order_id'] ) );
 			if ( ! $order ) {
 				throw new \Exception( __( 'Invalid order Id.', 'pymntpl-paypal-woocommerce' ) );
 			}
 			$order_key = $request['order_key'];
-			if ( ! hash_equals( $order_key, $order->get_order_key() ) ) {
+			if ( ! is_string( $order_key ) || ! hash_equals( $order->get_order_key(), $order_key ) ) {
 				throw new \Exception( __( 'Invalid order key provided.', 'pymntpl-paypal-woocommerce' ) );
 			}
 			$payment_gateways = WC()->payment_gateways()->payment_gateways();
@@ -126,7 +127,7 @@ class OrderPay extends AbstractRoute {
 
 			return $result->id;
 		} catch ( \Exception $e ) {
-			$this->logger->error( sprintf( 'Error creating PayPal order. Msg:%s Params: %s', $e->getMessage(), print_r( $paypal_order->toArray(), true ) ) );
+			$this->logger->error( sprintf( 'Error creating PayPal order. Msg:%s Params: %s', $e->getMessage(), $paypal_order ? print_r( $paypal_order->toArray(), true ) : 'N/A' ) );
 			throw new \Exception( $e->getMessage(), 400 );
 		}
 	}

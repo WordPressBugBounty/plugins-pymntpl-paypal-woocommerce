@@ -707,7 +707,8 @@ class PayPalGateway extends AbstractGateway {
 	 * @param \PaymentPlugins\WooCommerce\PPCP\ContextHandler    $context
 	 */
 	public function add_query_params( PayPalQueryParams $query_params, $context ) {
-		if ( $query_params->flow === 'checkout' ) {
+		// The add payment method page uses a setup token, which PayPal approves as capture, so the default intent is kept.
+		if ( $query_params->flow === 'checkout' && ! $context->is_add_payment_method() ) {
 			if ( $context->is_product() ) {
 				$setting              = new ProductSettings( Utils::get_queried_product_id() );
 				$query_params->intent = $setting->get_option( 'intent' );

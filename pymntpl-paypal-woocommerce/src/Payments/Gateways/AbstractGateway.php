@@ -406,7 +406,7 @@ abstract class AbstractGateway extends \WC_Payment_Gateway {
 	}
 
 	public function get_save_payment_method() {
-		return $this->get_save_payment_method();
+		return $this->save_payment_method;
 	}
 
 	public function set_save_payment_method( $bool ) {

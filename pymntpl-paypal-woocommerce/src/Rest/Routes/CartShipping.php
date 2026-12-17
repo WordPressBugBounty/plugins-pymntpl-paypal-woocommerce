@@ -8,6 +8,7 @@ use PaymentPlugins\PayPalSDK\Order;
 use PaymentPlugins\PayPalSDK\PatchRequest;
 use PaymentPlugins\PayPalSDK\PurchaseUnit;
 use PaymentPlugins\WooCommerce\PPCP\Assets\PayPalDataTransformer;
+use PaymentPlugins\WooCommerce\PPCP\Constants;
 use PaymentPlugins\WooCommerce\PPCP\Rest\Exceptions\ShippingException;
 use PaymentPlugins\WooCommerce\PPCP\Utils;
 
@@ -180,11 +181,41 @@ class CartShipping extends AbstractCart {
 	private function build_response( \WP_REST_Request $request ) {
 		// PayPal flow: Update the PayPal order with new shipping information
 		if ( isset( $request['order_id'] ) ) {
-			return $this->build_paypal_response( $request['order_id'] );
+			return $this->build_paypal_response( $this->get_session_paypal_order_id( $request ) );
 		}
 
 		// GPay/Apple Pay flow: Return cart data for payment sheet update
 		return $this->build_wallet_response( $request );
+	}
+
+	/**
+	 * Returns the PayPal order ID that cart/order or cart/item cached in this session. The posted
+	 * order_id must match it, so a caller can't update a PayPal order that isn't theirs.
+	 *
+	 * @param \WP_REST_Request $request
+	 *
+	 * @return string
+	 * @throws \Exception If there is no PayPal order in the session or the posted ID doesn't match it.
+	 */
+	private function get_session_paypal_order_id( \WP_REST_Request $request ) {
+		$payment_method  = $this->get_payment_method_from_request( $request );
+		$posted_order_id = (string) $request['order_id'];
+		$session_id      = (string) $this->cache->get( sprintf( '%s_%s', $payment_method->id, Constants::PAYPAL_ORDER_ID ) );
+
+		if ( ! $session_id || ! hash_equals( $session_id, $posted_order_id ) ) {
+			$this->logger->info(
+				sprintf(
+					'PayPal order %1$s is not bound to this session via %2$s. Session order: %3$s',
+					$posted_order_id,
+					__METHOD__,
+					$session_id ? $session_id : 'none'
+				),
+				'payment'
+			);
+			throw new \Exception( __( 'PayPal order not found.', 'pymntpl-paypal-woocommerce' ), 404 );
+		}
+
+		return $session_id;
 	}
 
 	/**
@@ -221,10 +252,6 @@ class CartShipping extends AbstractCart {
 	 * @return array Cart data (currency, total, display_items, shipping_options)
 	 */
 	private function build_wallet_response( \WP_REST_Request $request ) {
-		/**
-		 * @var \PaymentPlugins\WooCommerce\PPCP\Traits\DisplayItemsTrait $payment_method
-		 */
-		$payment_method = $this->get_payment_method_from_request( $request );
 
 		$transformer = new PayPalDataTransformer();
 

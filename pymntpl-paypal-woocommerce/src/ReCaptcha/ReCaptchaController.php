@@ -114,8 +114,9 @@ class ReCaptchaController {
 		}
 
 		$min_score = (float) $this->get_setting( 'v3_score', 0.5 );
-		if ( (float) $body->score < $min_score ) {
-			$this->log->info( sprintf( 'reCAPTHCA verification failed due to low verification score. Score: %1$s', $body->score ) );
+		$score     = (float) ( $body->score ?? 0 );
+		if ( $score < $min_score ) {
+			$this->log->info( sprintf( 'reCAPTCHA verification failed due to low verification score. Score: %1$s', $score ) );
 			throw new \Exception( __( 'reCAPTCHA verification failed. Please try again.', 'pymntpl-paypal-woocommerce' ) );
 		}
 	}

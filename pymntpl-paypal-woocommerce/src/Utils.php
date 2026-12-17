@@ -170,7 +170,7 @@ class Utils {
 		return [
 			'order_id'  => $order->get_id(),
 			'order_key' => $order->get_order_key(),
-			'currency'  => $$order->get_currency()
+			'currency'  => $order->get_currency()
 		];
 	}
 

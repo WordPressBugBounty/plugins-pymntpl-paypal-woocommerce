@@ -50,6 +50,7 @@ class PaymentHandler extends LegacyPaymentHandler {
 			return parent::process_payment( $order );
 		}
 		$this->set_processing( 'payment' );
+		$this->review_required = false;
 		$this->factories->initialize( $order, $this->payment_method );
 		$paypal_order = null;
 		$needs_update = false;
@@ -203,6 +204,11 @@ class PaymentHandler extends LegacyPaymentHandler {
 	 * @param PaymentResult $result
 	 */
 	public function payment_complete( \WC_Order $order, PaymentResult $result ) {
+		if ( $this->review_required ) {
+			$this->payment_requires_review( $order, $result );
+
+			return;
+		}
 		$this->payment_method->add_payment_complete_note( $order, $result );
 		$this->save_order_meta_data( $order, $result->get_paypal_order() );
 
@@ -583,6 +589,16 @@ class PaymentHandler extends LegacyPaymentHandler {
 				$this->payment_method->logger->info( sprintf( 'PayPal order %1$s not bound to session for store order %2$s. Creating a new PayPal order.', $paypal_order->getId(), $order->get_id() ), 'payment' );
 				throw new RetryException( 'Create new order' );
 			}
+		}
+
+		// A completed PayPal order can't be updated, so its amount may never have been synced with the WC order, e.g. it was
+		// created or captured in the browser, with or without a custom_id. If the amount is less than the order total, the order is put on hold.
+		// DeferredWebhookHandler::process_capture_completed() applies the same check. Orders created in this request are
+		// skipped since their amount comes from the WC order, e.g. a saved payment method returns COMPLETED on create.
+		if ( ! $created_in_request && $paypal_order->isComplete() && ! $this->is_valid_completed_order_amount( $paypal_order, $order ) ) {
+			$this->cache->delete( sprintf( '%s_%s', $this->payment_method->id, Constants::PAYPAL_ORDER_ID ) );
+			$this->review_required = true;
+			$this->payment_method->logger->error( sprintf( 'PayPal order %1$s amount is less than order %2$s total. The order will be placed on hold via %3$s.', $paypal_order->getId(), $order->get_id(), __METHOD__ ), 'payment' );
 		}
 
 		// Skip gateway validation for already-completed orders; those are handled by the ID check above.

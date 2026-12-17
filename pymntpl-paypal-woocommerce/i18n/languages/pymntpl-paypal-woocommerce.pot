@@ -2,14 +2,14 @@
 # This file is distributed under the same license as the Payment Plugins for PayPal WooCommerce plugin.
 msgid ""
 msgstr ""
-"Project-Id-Version: Payment Plugins for PayPal WooCommerce 2.0.32\n"
+"Project-Id-Version: Payment Plugins for PayPal WooCommerce 2.0.33\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/pymntpl-paypal-woocommerce\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-11T06:55:23+00:00\n"
+"POT-Creation-Date: 2026-12-17T00:47:11+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: pymntpl-paypal-woocommerce\n"
@@ -138,12 +138,12 @@ msgid "Credit card processing is not available. Please use another payment metho
 msgstr ""
 
 #: packages/blocks/src/Payments/Gateways/FastlaneGateway.php:58
-#: src/Fastlane/FastlaneController.php:128
+#: src/Fastlane/FastlaneController.php:130
 msgid "Please provide an email address before using Fastlane."
 msgstr ""
 
 #: packages/blocks/src/Payments/Gateways/FastlaneGateway.php:59
-#: src/Fastlane/FastlaneController.php:129
+#: src/Fastlane/FastlaneController.php:131
 msgid "Please enter a valid email address before using Fastlane."
 msgstr ""
 
@@ -161,7 +161,11 @@ msgstr ""
 msgid "Pay with PayPal"
 msgstr ""
 
-#: packages/checkoutwc/src/PaymentGateways/AbstractPaymentGateway.php:134
+#: packages/checkoutwc/src/PaymentGateways/AbstractPaymentGateway.php:93
+msgid "The payment was not successful."
+msgstr ""
+
+#: packages/checkoutwc/src/PaymentGateways/AbstractPaymentGateway.php:136
 #: src/Payments/Gateways/AbstractGateway.php:239
 #, php-format
 msgid "Error processing refund. Reason: %s"
@@ -515,12 +519,12 @@ msgstr ""
 
 #: packages/funnelkit/src/Upsell/FunnelKitIntegration.php:157
 #: packages/funnelkit/src/Upsell/FunnelKitIntegration.php:163
-#: src/Legacy/LegacyPaymentHandler.php:139
-#: src/Legacy/LegacyPaymentHandler.php:146
-#: src/PaymentHandler.php:142
-#: src/PaymentHandler.php:149
-#: src/PaymentHandler.php:185
-#: src/PaymentHandler.php:192
+#: src/Legacy/LegacyPaymentHandler.php:145
+#: src/Legacy/LegacyPaymentHandler.php:152
+#: src/PaymentHandler.php:143
+#: src/PaymentHandler.php:150
+#: src/PaymentHandler.php:186
+#: src/PaymentHandler.php:193
 #, php-format
 msgid "Error processing payment. Reason: %s"
 msgstr ""
@@ -572,7 +576,7 @@ msgid "Payment for pre-order failed. Reason: %s"
 msgstr ""
 
 #: packages/woocommerce-preorders/src/PreOrdersController.php:105
-#: packages/woocommerce-subscriptions/src/SubscriptionController.php:303
+#: packages/woocommerce-subscriptions/src/SubscriptionController.php:324
 #: src/Integrations/WooCommercePreOrders.php:179
 #: src/Integrations/WooCommerceSubscriptions.php:327
 msgid "Please select a shipping method for your order."
@@ -618,27 +622,27 @@ msgid "Error saving payment method for subscription. Reason: %s"
 msgstr ""
 
 #: packages/woocommerce-subscriptions/src/PaymentController.php:548
-#: src/OrderApplicationUrlHandler.php:124
+#: src/OrderApplicationUrlHandler.php:138
 msgid "The PayPal order could not be matched to your order. Please try again."
 msgstr ""
 
-#: packages/woocommerce-subscriptions/src/SubscriptionController.php:227
+#: packages/woocommerce-subscriptions/src/SubscriptionController.php:248
 msgid "Payment Method Token"
 msgstr ""
 
-#: packages/woocommerce-subscriptions/src/SubscriptionController.php:235
+#: packages/woocommerce-subscriptions/src/SubscriptionController.php:256
 #: src/Conversion/GeneralPayPalPlugin.php:85
 #: src/Integrations/WooCommerceSubscriptions.php:273
 msgid "Billing Agreement ID"
 msgstr ""
 
-#: src/Admin/Install.php:47
+#: src/Admin/Install.php:51
 #: src/Admin/Views/html-main-navigation.php:20
 #: src/Admin/Views/html-main-page.php:17
 msgid "Settings"
 msgstr ""
 
-#: src/Admin/Install.php:48
+#: src/Admin/Install.php:52
 #: src/Admin/Views/html-main-navigation.php:23
 #: src/Admin/Views/html-main-page.php:31
 msgid "Documentation"
@@ -1444,74 +1448,79 @@ msgstr ""
 msgid "Reconciliation"
 msgstr ""
 
-#: src/Legacy/LegacyPaymentHandler.php:186
-#: src/PaymentHandler.php:216
+#: src/Legacy/LegacyPaymentHandler.php:197
+#: src/PaymentHandler.php:222
 #, php-format
 msgid "PayPal capture status is pending. Reason: %1$s. Payment will complete when capture.completed webhook is received."
 msgstr ""
 
-#: src/Legacy/LegacyPaymentHandler.php:202
+#: src/Legacy/LegacyPaymentHandler.php:235
+#, php-format
+msgid "PayPal order %1$s amount is less than the order total. PayPal amount: %2$s. Order total: %3$s. Review the payment before fulfilling this order."
+msgstr ""
+
+#: src/Legacy/LegacyPaymentHandler.php:286
 #: src/Payments/Gateways/AbstractGateway.php:450
 #, php-format
 msgid "PayPal order %s created. %s"
 msgstr ""
 
-#: src/Legacy/LegacyPaymentHandler.php:203
+#: src/Legacy/LegacyPaymentHandler.php:287
 #: src/Payments/Gateways/AbstractGateway.php:452
 #: src/Traits/CardPaymentNoteTrait.php:28
 #, php-format
 msgid "Capture ID: %s"
 msgstr ""
 
-#: src/Legacy/LegacyPaymentHandler.php:203
+#: src/Legacy/LegacyPaymentHandler.php:287
 #: src/Payments/Gateways/AbstractGateway.php:452
 #: src/Traits/CardPaymentNoteTrait.php:30
 #, php-format
 msgid "Authorization ID: %s"
 msgstr ""
 
-#: src/Legacy/LegacyPaymentHandler.php:294
-#: src/PaymentHandler.php:344
+#: src/Legacy/LegacyPaymentHandler.php:378
+#: src/PaymentHandler.php:350
 msgid "To process a refund, there must be a transaction id associated with the order."
 msgstr ""
 
-#: src/Legacy/LegacyPaymentHandler.php:297
-#: src/PaymentHandler.php:347
+#: src/Legacy/LegacyPaymentHandler.php:381
+#: src/PaymentHandler.php:353
 msgid "This payment has a status of Authorize. Only captured payments can be refunded."
 msgstr ""
 
-#: src/Legacy/LegacyPaymentHandler.php:329
-#: src/PaymentHandler.php:371
+#: src/Legacy/LegacyPaymentHandler.php:413
+#: src/PaymentHandler.php:377
 #, php-format
 msgid "Error capturing payment. Reason: %s"
 msgstr ""
 
-#: src/Legacy/LegacyPaymentHandler.php:333
-#: src/PaymentHandler.php:375
+#: src/Legacy/LegacyPaymentHandler.php:417
+#: src/PaymentHandler.php:381
 #, php-format
 msgid "Payment captured in PayPal. Capture ID: %s Amount: %s"
 msgstr ""
 
-#: src/Legacy/LegacyPaymentHandler.php:365
-#: src/PaymentHandler.php:407
+#: src/Legacy/LegacyPaymentHandler.php:449
+#: src/PaymentHandler.php:413
 msgid "A valid authorization ID is required to perform a void."
 msgstr ""
 
-#: src/Legacy/LegacyPaymentHandler.php:379
-#: src/Legacy/LegacyPaymentHandler.php:409
-#: src/PaymentHandler.php:424
-#: src/PaymentHandler.php:454
+#: src/Legacy/LegacyPaymentHandler.php:463
+#: src/Legacy/LegacyPaymentHandler.php:493
+#: src/PaymentHandler.php:430
+#: src/PaymentHandler.php:460
 #, php-format
 msgid "PayPal authorization cancelled. Authorization ID: %s"
 msgstr ""
 
-#: src/Legacy/LegacyPaymentHandler.php:403
-#: src/PaymentHandler.php:448
+#: src/Legacy/LegacyPaymentHandler.php:487
+#: src/PaymentHandler.php:454
 msgid "Order cancellation"
 msgstr ""
 
-#: src/Legacy/LegacyPaymentHandler.php:511
-#: src/PaymentHandler.php:564
+#: src/Legacy/LegacyPaymentHandler.php:595
+#: src/PaymentHandler.php:570
 #, php-format
 msgid "PayPal order %1$s does not match store order ID %2$s."
 msgstr ""
@@ -1597,16 +1606,16 @@ msgid "Invalid payment method."
 msgstr ""
 
 #: src/OrderApplicationUrlHandler.php:49
-#: src/OrderApplicationUrlHandler.php:141
+#: src/OrderApplicationUrlHandler.php:156
 #, php-format
 msgid "Error saving payment method. Reason: %s"
 msgstr ""
 
-#: src/OrderApplicationUrlHandler.php:112
+#: src/OrderApplicationUrlHandler.php:126
 msgid "The PayPal order could not be verified. Please try again."
 msgstr ""
 
-#: src/PaymentHandler.php:182
+#: src/PaymentHandler.php:183
 msgid "There was an error processing your payment. Please try again."
 msgstr ""
 
@@ -1633,7 +1642,7 @@ msgid "There was an error processing your payment. Reason: %s"
 msgstr ""
 
 #: src/Payments/Gateways/AbstractGateway.php:254
-#: src/Webhooks/DeferredWebhookHandler.php:235
+#: src/Webhooks/DeferredWebhookHandler.php:251
 #, php-format
 msgid "Order refunded in PayPal. Amount: %1$s. Refund ID: %2$s"
 msgstr ""
@@ -2448,7 +2457,7 @@ msgstr ""
 msgid "This option allows you to control the width of the payment buttons."
 msgstr ""
 
-#: src/Payments/Gateways/PayPalGateway.php:747
+#: src/Payments/Gateways/PayPalGateway.php:748
 msgid "Place order"
 msgstr ""
 
@@ -2458,7 +2467,7 @@ msgstr ""
 
 #: src/ReCaptcha/ReCaptchaController.php:97
 #: src/ReCaptcha/ReCaptchaController.php:113
-#: src/ReCaptcha/ReCaptchaController.php:119
+#: src/ReCaptcha/ReCaptchaController.php:120
 msgid "reCAPTCHA verification failed. Please try again."
 msgstr ""
 
@@ -2466,7 +2475,7 @@ msgstr ""
 msgid "reCAPTCHA verification request failed. Please try again."
 msgstr ""
 
-#: src/ReCaptcha/ReCaptchaController.php:134
+#: src/ReCaptcha/ReCaptchaController.php:135
 #, php-format
 msgid "reCAPTCHA error: %s"
 msgstr ""
@@ -2548,26 +2557,31 @@ msgstr ""
 msgid "Please enter a valid shipping address."
 msgstr ""
 
-#: src/Rest/Routes/CartShipping.php:160
+#: src/Rest/Routes/CartShipping.php:161
 msgid "There are no shipping options available for the provided address."
 msgstr ""
 
-#: src/Rest/Routes/CartShipping.php:203
+#: src/Rest/Routes/CartShipping.php:215
+#: src/Rest/Routes/PayPalOrderRoute.php:70
+msgid "PayPal order not found."
+msgstr ""
+
+#: src/Rest/Routes/CartShipping.php:234
 #, php-format
 msgid "Error fetching order %s. Reason: %s"
 msgstr ""
 
-#: src/Rest/Routes/OrderPay.php:71
+#: src/Rest/Routes/OrderPay.php:72
 #: src/Rest/Routes/PayPalOrderRoute.php:56
 msgid "Invalid order Id."
 msgstr ""
 
-#: src/Rest/Routes/OrderPay.php:75
+#: src/Rest/Routes/OrderPay.php:76
 #: src/Rest/Routes/PayPalOrderRoute.php:59
 msgid "Invalid order key provided."
 msgstr ""
 
-#: src/Rest/Routes/OrderPay.php:84
+#: src/Rest/Routes/OrderPay.php:85
 msgid "Invalid payment method ID."
 msgstr ""
 
@@ -2575,15 +2589,11 @@ msgstr ""
 msgid "Invalid cart token."
 msgstr ""
 
-#: src/Rest/Routes/PayPalOrderRoute.php:70
-msgid "PayPal order not found."
-msgstr ""
-
 #: src/Rest/Routes/VaultPaymentTokensRoute.php:45
 msgid "Invalid setup token ID."
 msgstr ""
 
-#: src/Rest/Routes/WebhookRoute.php:73
+#: src/Rest/Routes/WebhookRoute.php:76
 msgid "Verification of Webhook signature failed."
 msgstr ""
 
@@ -3291,17 +3301,31 @@ msgstr ""
 msgid "Dispute %1$s created. Dispute reason: %2$s."
 msgstr ""
 
-#: src/WebhookEventReceiver.php:128
+#: src/WebhookEventReceiver.php:129
+msgid "No order status was saved when the dispute was created."
+msgstr ""
+
+#: src/WebhookEventReceiver.php:132
+#, php-format
+msgid "The order status %1$s does not match the dispute created status %2$s."
+msgstr ""
+
+#: src/WebhookEventReceiver.php:138
+#, php-format
+msgid "Dispute %1$s resolved. The order status was not changed. %2$s"
+msgstr ""
+
+#: src/WebhookEventReceiver.php:145
 #, php-format
 msgid "Dispute %1$s resolved."
 msgstr ""
 
-#: src/Webhooks/DeferredWebhookHandler.php:199
+#: src/Webhooks/DeferredWebhookHandler.php:215
 #, php-format
 msgid "PayPal transaction %s has been cancelled."
 msgstr ""
 
-#: src/Webhooks/DeferredWebhookHandler.php:225
+#: src/Webhooks/DeferredWebhookHandler.php:241
 msgid "Refund created within PayPal."
 msgstr ""
 

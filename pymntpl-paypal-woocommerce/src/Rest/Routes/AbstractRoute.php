@@ -3,11 +3,12 @@
 
 namespace PaymentPlugins\WooCommerce\PPCP\Rest\Routes;
 
+use PaymentPlugins\WooCommerce\PPCP\Constants;
 
 abstract class AbstractRoute {
 
 	public function get_namespace() {
-		return 'wc-ppcp/v1';
+		return Constants::REST_NAMESPACE;
 	}
 
 	public abstract function get_path();

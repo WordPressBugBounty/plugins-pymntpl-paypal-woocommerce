@@ -83,12 +83,14 @@ class AbstractPaymentGateway {
 			} elseif ( $result->success() ) {
 				// update the order metadata
 				// add the PayPal transaction ID
-				$capture = $result->get_capture();
-				$order->update_meta_data( 'cfw_offer_txn_resp_' . $product['bump_id'], $capture->getId() );
+				$transaction_id = $result->is_captured() ? $result->get_capture_id() : $result->get_authorization_id();
+				$order->update_meta_data( 'cfw_offer_txn_resp_' . $product['bump_id'], $transaction_id );
 				if ( $result->is_captured() ) {
 					PayPalFee::add_fee_to_order( $order, $result->get_capture()->getSellerReceivableBreakdown(), false );
 				}
 				$order->save();
+			} else {
+				throw new \Exception( $result->get_error_message() ?: __( 'The payment was not successful.', 'pymntpl-paypal-woocommerce' ) );
 			}
 
 			return true;

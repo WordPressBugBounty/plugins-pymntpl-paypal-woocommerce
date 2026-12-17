@@ -10,6 +10,7 @@ use PaymentPlugins\WooCommerce\PPCP\Admin\Settings\AdvancedSettings;
 use PaymentPlugins\WooCommerce\PPCP\Admin\Settings\APISettings;
 use PaymentPlugins\WooCommerce\PPCP\Cache\CacheHandler;
 use PaymentPlugins\WooCommerce\PPCP\Config;
+use PaymentPlugins\WooCommerce\PPCP\Constants;
 use PaymentPlugins\WooCommerce\PPCP\CheckoutValidator;
 use PaymentPlugins\WooCommerce\PPCP\Container\Container;
 use PaymentPlugins\WooCommerce\PPCP\ContextHandler;
@@ -157,8 +158,12 @@ class RestController {
 	public function handle_ajax_request() {
 		// phpcs:disable WordPress.Security.NonceVerification.Recommended
 		if ( isset( $_GET['path'] ) ) {
+			$path = '/' . ltrim( sanitize_text_field( wp_unslash( $_GET['path'] ) ), '/' );
+			if ( strpos( $path, '/' . Constants::REST_NAMESPACE . '/' ) !== 0 ) {
+				return;
+			}
 			global $wp;
-			$wp->set_query_var( 'rest_route', sanitize_text_field( wp_unslash( $_GET['path'] ) ) );
+			$wp->set_query_var( 'rest_route', $path );
 			\rest_api_loaded();
 		}
 	}

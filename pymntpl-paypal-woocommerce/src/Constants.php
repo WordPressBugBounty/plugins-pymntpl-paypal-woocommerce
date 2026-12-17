@@ -76,4 +76,6 @@ class Constants {
 
 	const CUSTOMER_ID = '_ppcp_customer_id';
 
+	const REST_NAMESPACE = 'wc-ppcp/v1';
+
 }
